@@ -63,10 +63,17 @@
             return;
         }
 
-        _module = await JsRuntime.InvokeAsync<IJSObjectReference>("import", Interop.ModulePath);
         _selfReference = DotNetObjectReference.Create(this);
 
-        await _module.InvokeVoidAsync("watchChannelLinks", _selfReference);
+        try
+        {
+            _module = await JsRuntime.InvokeAsync<IJSObjectReference>("import", Interop.ModulePath);
+            await _module.InvokeVoidAsync("watchChannelLinks", _selfReference);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit is disconnected
+        }
     }
 
     /// <summary>

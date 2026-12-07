@@ -32,13 +32,21 @@
             return;
         }
 
-        _module = await JsRuntime.InvokeAsync<IJSObjectReference>("import", Interop.ModulePath);
         _selfReference = DotNetObjectReference.Create(this);
 
-        // Returns the current state so a reload part way down the page starts out pointing up.
-        var scrolled = await _module.InvokeAsync<bool>("watchScroll", _selfReference, Threshold);
+        try
+        {
+            _module = await JsRuntime.InvokeAsync<IJSObjectReference>("import", Interop.ModulePath);
 
-        OnScrolled(scrolled);
+            // Returns the current state so a reload part way down the page starts out pointing up.
+            var scrolled = await _module.InvokeAsync<bool>("watchScroll", _selfReference, Threshold);
+
+            OnScrolled(scrolled);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit is disconnected
+        }
     }
 
     /// <summary>
@@ -67,9 +75,18 @@
     {
         _showShadow = false;
 
-        if (_module is not null)
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
         {
             await _module.InvokeVoidAsync(_pointingUp ? "scrollToTop" : "scrollToRules");
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit is disconnected
         }
     }
 
@@ -84,7 +101,7 @@
             }
             catch (JSDisconnectedException)
             {
-                // The circuit is already gone, so there is nothing left to clean up.
+                // Circuit is disconnected
             }
         }
 
