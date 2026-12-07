@@ -31,7 +31,7 @@
       caddy.reverse_proxy: "{{upstreams 8080}}"
 
   valkey:
-    image: valkey/valkey:9.1
+    image: valkey/valkey:9.2
     restart: unless-stopped
     environment:
       REDISCLI_AUTH: ${VALKEY_PASSWORD:?} # auth for the healthcheck's valkey-cli, keeps it off the cmdline

@@ -6,7 +6,7 @@
     -->
 
     <PropertyGroup>
-        <TailwindVersion>4.3.3</TailwindVersion>
+        <TailwindVersion>4.3.5</TailwindVersion>
         <TailwindInputFile>$(MSBuildProjectDirectory)/Properties/tailwind.input.css</TailwindInputFile>
         <TailwindOutputFile>wwwroot/css/tailwind.css</TailwindOutputFile>
         <TailwindDir>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)tailwind/</TailwindDir>
