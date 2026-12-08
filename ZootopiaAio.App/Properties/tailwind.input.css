@@ -30,3 +30,7 @@
     --fade-delay: calc(--value(integer) * 1ms);
     --fade-delay: --value([*]);
 }
+
+@utility bg-zoot {
+    background-image: linear-gradient(to bottom in oklab, var(--color-zoot-light), var(--color-zoot-dark));
+}
