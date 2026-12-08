@@ -2,7 +2,7 @@
     <div class="fixed flex justify-end top-0 left-0 w-full h-full pointer-events-none transition-all duration-500 ease-in-out
         @(_open ? "p-1" : "p-3")">
 
-        <div class="bg-white dark:bg-night pointer-events-auto transition-all duration-500 ease-in-out @RingClass
+        <div class="relative max-w-md max-h-160 bg-white dark:bg-night pointer-events-auto transition-all duration-500 ease-in-out @RingClass
                     @(_open
                         ? "w-full h-full p-4 rounded-2xl inset-ring-2 shadow-md"
                         : "w-18 h-18 p-1 rounded-[2.5rem] inset-ring-4")">
@@ -24,7 +24,7 @@
             @if (_open)
             {
                 <form action="@($"{BffPaths.Logout}?returnUrl=%2F")" method="post">
-                    <ZootButton class="fixed bottom-4 left-1/2 -translate-x-1/2 animate-fade-in fade-delay-350"
+                    <ZootButton class="absolute bottom-4 left-1/2 -translate-x-1/2 animate-fade-in fade-delay-350"
                                 type="submit">Sign out
                     </ZootButton>
                 </form>
