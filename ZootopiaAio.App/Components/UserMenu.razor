@@ -1,6 +1,6 @@
 <div class="z-50 shrink-0 w-(--menu-spacer)">
     <div class="fixed flex justify-end top-0 left-0 w-full h-full transition-all duration-500
-        @(_open ? "p-1 backdrop-brightness-70 pointer-events-auto" : "p-(--menu-inset) pointer-events-none")"
+        @(_open ? "p-1 backdrop-brightness-70" : "p-(--menu-inset) pointer-events-none")"
          @onclick="@(() => _open = false)">
 
         <div class="relative w-full h-full bg-surface pointer-events-auto transition-all duration-500 @RingClass
@@ -12,7 +12,7 @@
             <div class="flex flex-col justify-center items-center gap-2">
                 <img src="@User.Picture" alt="Discord avatar of @User.Username"
                      class="w-16 h-16 rounded-full cursor-pointer transition-shadow duration-500
-                            @(_open ? "shadow-md shadow-black/30" : "shadow-none")"
+                            @(_open ? "shadow-md shadow-black/30" : string.Empty)"
                      @onclick="@(() => _open = !_open)"/>
 
                 @if (_open)
