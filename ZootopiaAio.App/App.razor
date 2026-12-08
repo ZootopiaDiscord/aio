@@ -6,12 +6,12 @@
                 <NotAuthorized>
                     @if (context.User.Identity?.IsAuthenticated is true)
                     {
-                        <SectionContent SectionName="page-header">Not allowed</SectionContent>
+                        <PageHeader>Not allowed</PageHeader>
                         <p>Your account does not have access to this page.</p>
                     }
                     else
                     {
-                        <SectionContent SectionName="page-header">Sign in</SectionContent>
+                        <PageHeader>Sign in</PageHeader>
                         <p>This page needs you to be signed in.</p>
                     }
                 </NotAuthorized>

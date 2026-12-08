@@ -4,7 +4,7 @@
 @attribute [Authorize]
 
 <PageTitle>Claims</PageTitle>
-<SectionContent SectionName="page-header">Claims</SectionContent>
+<PageHeader BackHref="">Claims</PageHeader>
 
 <AuthorizeView>
     <QuickGrid Items="@DisplayClaims(context.User).AsQueryable()">

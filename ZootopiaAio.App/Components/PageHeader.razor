@@ -1,0 +1,24 @@
+<SectionContent SectionName="page-header">
+    <div class="flex items-center gap-3">
+        @if (BackHref is not null)
+        {
+            <a href="@BackHref" aria-label="Back"
+               class="size-8 mask-contain mask-center mask-no-repeat bg-linear-to-b from-zoot-light to-zoot-dark"
+               style="mask-image: url('img/svg/arrow_back_ios_new_24dp_1F1F1F_FILL0_wght400_GRAD0_opsz24.svg')"></a>
+        }
+        @ChildContent
+    </div>
+</SectionContent>
+
+@code {
+
+    /// <summary>The page title.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    /// <summary>Where the back link leads, e.g. a relative parent route. No back link if null.</summary>
+    [Parameter]
+    public string? BackHref { get; set; }
+
+}
