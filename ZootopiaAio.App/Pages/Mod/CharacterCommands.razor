@@ -1,0 +1,6 @@
+@page "/mod/character-commands"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+
+<PageTitle>Character Commands</PageTitle>
+<PageHeader BackHref="mod">Character Commands</PageHeader>

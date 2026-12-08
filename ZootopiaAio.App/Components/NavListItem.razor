@@ -1,0 +1,26 @@
+<li>
+    <a href="@Href"
+       class="flex items-center justify-between px-4 py-3
+              hover:bg-black/5 active:bg-black/10 dark:hover:bg-black/20 dark:active:bg-black/30
+              focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zoot-dark">
+        @ChildContent
+        @* Decorative chevron: the back arrow, flipped to point right. *@
+        <span aria-hidden="true"
+              class="size-4 -scale-x-100 mask-contain mask-center mask-no-repeat bg-black/30 dark:bg-white/30"
+              style="mask-image: url('img/svg/arrow_back_ios_new_24dp_1F1F1F_FILL0_wght400_GRAD0_opsz24.svg')"></span>
+    </a>
+</li>
+
+@code {
+
+    /// <summary>The row's label.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    /// <summary>Where the row leads (relative route).</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Href { get; set; }
+
+}

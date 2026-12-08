@@ -1,6 +1,10 @@
-﻿@page "/mod"
+@page "/mod"
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Policy = ZootPolicies.Mod)]
 
 <PageTitle>Mod</PageTitle>
 <PageHeader>Mod</PageHeader>
+
+<NavList Label="Mod">
+    <NavListItem Href="mod/character-commands">Character Commands</NavListItem>
+</NavList>
