@@ -1,0 +1,19 @@
+@* Monochrome icon from wwwroot/img/svg, painted with the background colour via a CSS mask.
+   Set size and colour through class, e.g. class="size-5 bg-current". *@
+<span @attributes="AdditionalAttributes"
+      class="block mask-contain mask-center mask-no-repeat @AdditionalClasses"
+      style="mask-image: url('img/svg/@(Name).svg')"></span>
+
+@code {
+
+    /// <summary>File name in wwwroot/img/svg, without the .svg extension.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private object? AdditionalClasses => AdditionalAttributes?.GetValueOrDefault("class");
+
+}
