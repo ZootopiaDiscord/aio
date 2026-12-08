@@ -1,14 +1,12 @@
-@* The menu is fixed, so this element only reserves the closed avatar's footprint in the header flow:
-   width = menu padding (p-3/5/7) + avatar box (max-w-18) - header padding (px-4/8/12). *@
-<div class="z-50 shrink-0 w-17 sm:w-15 md:w-13">
+<div class="z-50 shrink-0 w-(--menu-spacer)">
     <div class="fixed flex justify-end top-0 left-0 w-full h-full transition-all duration-500
-        @(_open ? "p-1 backdrop-brightness-70 pointer-events-auto" : "p-3 sm:p-5 md:p-7 pointer-events-none")"
+        @(_open ? "p-1 backdrop-brightness-70 pointer-events-auto" : "p-(--menu-inset) pointer-events-none")"
          @onclick="@(() => _open = false)">
 
         <div class="relative w-full h-full bg-surface pointer-events-auto transition-all duration-500 @RingClass
                     @(_open
                         ? "max-w-md max-h-160 p-4 rounded-2xl inset-ring-2 shadow-md"
-                        : "max-w-18 max-h-18 p-1 rounded-[2.5rem] inset-ring-4")"
+                        : "max-w-(--avatar-box) max-h-(--avatar-box) p-1 rounded-[2.5rem] inset-ring-4")"
              @onclick:stopPropagation="true">
 
             <div class="flex flex-col justify-center items-center gap-2">

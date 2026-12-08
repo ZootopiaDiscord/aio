@@ -34,3 +34,26 @@
 @utility bg-zoot {
     background-image: linear-gradient(to bottom in oklab, var(--color-zoot-light), var(--color-zoot-dark));
 }
+
+/* Page layout sizes. The user menu's closed position is derived from them, so it stays aligned with the header. */
+@layer base {
+    :root {
+        --gutter: --spacing(4);
+        --header-h: --spacing(24);
+
+        @variant sm {
+            --gutter: --spacing(8);
+            --header-h: --spacing(28);
+        }
+        @variant md {
+            --gutter: --spacing(12);
+            --header-h: --spacing(32);
+        }
+
+        /* Closed user menu: avatar box, vertically centred in the header */
+        --avatar-box: --spacing(18);
+        --menu-inset: calc((var(--header-h) - var(--avatar-box)) / 2);
+        /* Header-flow space the fixed menu needs: its inset plus the avatar box, minus the header padding already there */
+        --menu-spacer: calc(var(--menu-inset) + var(--avatar-box) - var(--gutter));
+    }
+}
