@@ -3,10 +3,10 @@
         @(_open ? "p-1 backdrop-brightness-70 pointer-events-auto" : "p-3 md:p-5 lg:p-7 pointer-events-none")"
          @onclick="@(() => _open = false)">
 
-        <div class="relative max-w-md max-h-160 bg-white dark:bg-night pointer-events-auto transition-all duration-500 ease-in-out @RingClass
+        <div class="relative w-full h-full bg-white dark:bg-night pointer-events-auto transition-all duration-500 ease-in-out @RingClass
                     @(_open
-                        ? "w-full h-full p-4 rounded-2xl inset-ring-2 shadow-md"
-                        : "w-18 h-18 p-1 rounded-[2.5rem] inset-ring-4")"
+                        ? "max-w-md max-h-160 p-4 rounded-2xl inset-ring-2 shadow-md"
+                        : "max-w-18 max-h-18 p-1 rounded-[2.5rem] inset-ring-4")"
              @onclick:stopPropagation="true">
 
             <div class="flex flex-col justify-center items-center gap-2">
