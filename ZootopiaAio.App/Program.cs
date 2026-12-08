@@ -17,7 +17,7 @@ builder.Services.AddScoped(sp => new HttpClient(
     BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
 });
 
-builder.Services.AddAuthorizationCore();
+builder.Services.AddAuthorizationCore(x => x.AddZootPolicies());
 builder.Services.AddScoped<AuthenticationStateProvider, BffAuthenticationStateProvider>();
 
 var app = builder.Build();

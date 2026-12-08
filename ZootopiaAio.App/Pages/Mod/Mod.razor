@@ -1,0 +1,6 @@
+﻿@page "/mod"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+
+<PageTitle>Mod</PageTitle>
+<PageHeader>Mod</PageHeader>
