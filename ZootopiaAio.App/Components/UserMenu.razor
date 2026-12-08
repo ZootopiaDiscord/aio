@@ -9,7 +9,8 @@
 
             <div class="flex flex-col justify-center items-center gap-2">
                 <img src="@User.Picture" alt="Discord avatar of @User.Username"
-                     class="w-16 h-16 rounded-full cursor-pointer"
+                     class="w-16 h-16 rounded-full cursor-pointer transition-shadow duration-500 ease-in-out
+                            @(_open ? "shadow-md shadow-black/30 dark:shadow-black/30" : "shadow-none")"
                      @onclick="@(() => _open = !_open)"/>
 
                 @if (_open)
