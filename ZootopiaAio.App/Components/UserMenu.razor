@@ -1,4 +1,6 @@
-<div class="z-50">
+@* The menu is fixed, so this element only reserves the closed avatar's footprint in the header flow:
+   width = menu padding (p-3/5/7) + avatar box (max-w-18) - header padding (px-4/8/12). *@
+<div class="z-50 shrink-0 w-17 sm:w-15 md:w-13">
     <div class="fixed flex justify-end top-0 left-0 w-full h-full transition-all duration-500 ease-in-out
         @(_open ? "p-1 backdrop-brightness-70 pointer-events-auto" : "p-3 sm:p-5 md:p-7 pointer-events-none")"
          @onclick="@(() => _open = false)">
