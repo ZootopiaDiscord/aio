@@ -1,0 +1,11 @@
+namespace ZootopiaAio.Web.Contracts.EditContent;
+
+/// <summary>
+/// The contract between the server's editing endpoints and the App. Shared so the routes cannot drift
+/// between the two.
+/// </summary>
+public static class EditContentApi
+{
+    /// <summary>Route prefix of every editing endpoint, and the route the editable content is read from.</summary>
+    public const string ContentPath = "/bff/content";
+}

@@ -14,7 +14,7 @@ internal static class DependencyInjection
     {
         /// <summary>
         /// Register the cookie and OpenID Connect handlers, the Valkey-backed session, token and data protection
-        /// stores, and the forwarded headers.
+        /// stores, the authorization policies, and the forwarded headers.
         /// </summary>
         public void AddAuthenticationServices(IConfiguration configuration)
         {
@@ -37,7 +37,7 @@ internal static class DependencyInjection
             };
 
             services.AddKeycloakAuthentication(idp, valkey, x => x.AuthenticationScheme = KeycloakScheme);
-            services.AddAuthorization();
+            services.AddAuthorization(x => x.AddZootPolicies());
 
             if (configuration.GetValue<bool>(EnvironmentVariables.DevMode))
             {
