@@ -10,7 +10,7 @@
             {
                 <div class="bot">
                     <div class="bot-head">
-                        <img src="@WebAssets.Image($"bots/{bot.Image}")" alt="@bot.Name"/>
+                        <img src="@WebAssets.ContentImage(bot.ImageKey)" alt="@bot.Name"/>
                         @bot.Name
                         @if (!string.IsNullOrEmpty(bot.OriginalName))
                         {
@@ -34,7 +34,7 @@
             @foreach (var bot in Content.MinorBots)
             {
                 <div class="bot">
-                    <img src="@WebAssets.Image($"bots/{bot.Image}")" alt="@bot.Name"/>
+                    <img src="@WebAssets.ContentImage(bot.ImageKey)" alt="@bot.Name"/>
                     <div class="bot-minor-info"><span class="bot-minor-name">@bot.Name</span></div>
                     <div class="bot-minor-description">@bot.Description</div>
                 </div>

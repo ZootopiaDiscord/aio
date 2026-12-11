@@ -15,4 +15,13 @@ public static class WebAssets
     {
         return $"{Root}/img/{path}";
     }
+
+    /// <summary>
+    /// Path to an image that mods manage, such as a bot image or a moderator avatar. Falls back to a
+    /// placeholder when the entry has no image yet.
+    /// </summary>
+    public static string ContentImage(string? key)
+    {
+        return key is null ? Image("favicon.png") : Image(key);
+    }
 }

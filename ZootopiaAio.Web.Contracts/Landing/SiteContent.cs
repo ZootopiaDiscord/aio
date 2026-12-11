@@ -57,7 +57,10 @@ public sealed record Bot
 {
     public required string Name { get; init; }
     public string OriginalName { get; init; } = string.Empty;
-    public required string Image { get; init; }
+
+    /// <summary>Key of the bot's image in the image store, or <c>null</c> when it has none.</summary>
+    public string? ImageKey { get; init; }
+
     public required IReadOnlyList<string> Purposes { get; init; }
     public required string Description { get; init; }
 }
@@ -65,7 +68,10 @@ public sealed record Bot
 public sealed record MinorBot
 {
     public required string Name { get; init; }
-    public required string Image { get; init; }
+
+    /// <summary>Key of the bot's image in the image store, or <c>null</c> when it has none.</summary>
+    public string? ImageKey { get; init; }
+
     public required string Description { get; init; }
 }
 
@@ -73,4 +79,7 @@ public sealed record Moderator
 {
     public required string Name { get; init; }
     public required string DiscordId { get; init; }
+
+    /// <summary>Key of the moderator's avatar in the image store, or <c>null</c> when it has none.</summary>
+    public string? AvatarKey { get; init; }
 }
