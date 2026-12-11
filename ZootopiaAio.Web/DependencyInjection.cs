@@ -1,13 +1,9 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using ZootopiaAio.Web.Contracts.Landing;
 using ZootopiaAio.Web.Data;
-using ZootopiaAio.Web.Services;
+using ZootopiaAio.Web.Features.Landing;
 
 namespace ZootopiaAio.Web;
 
@@ -16,8 +12,8 @@ public static class DependencyInjection
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Register the site content and options the components resolve. Razor component services
-        /// are set up by the host.
+        /// Register the site content, the database and the options the components resolve. Razor component
+        /// services and FastEndpoints are set up by the host.
         /// </summary>
         public void AddWebServices(IConfiguration configuration)
         {
@@ -26,11 +22,11 @@ public static class DependencyInjection
             var postgresConnection = configuration.GetRequiredSection(EnvironmentVariables.PostgresConnection).Value!;
 
             services.AddSingleton(new SiteOptions(inviteUrl, serverId));
-            services.AddSingleton<SiteContentLoader>();
+            services.AddSingleton<SiteContentCache>();
             services.AddDbContext<SiteContentDbContext>(options => options.UseSiteContentDatabase(postgresConnection));
 
-            // Scoped, so a new request or circuit picks up an edited content file.
-            services.AddScoped(provider => provider.GetRequiredService<SiteContentLoader>().Current);
+            // Scoped, so a new request or circuit picks up content saved since the last one.
+            services.AddScoped(provider => provider.GetRequiredService<SiteContentCache>().Current);
         }
     }
 
@@ -47,25 +43,17 @@ public static class DependencyInjection
 
             await db.Database.MigrateAsync();
         }
-    }
 
-    extension(IEndpointRouteBuilder endpoints)
-    {
         /// <summary>
-        /// Map the endpoint the WebAssembly client reads the site content from. The client cannot
-        /// read the content file itself, and passing it through component parameters would serialize
-        /// the whole site into the page.
+        /// Fill the site content cache. Runs before the host starts serving, so the first request already
+        /// finds the content.
         /// </summary>
-        public IEndpointConventionBuilder MapWebEndpoints()
+        public async Task LoadSiteContentAsync()
         {
-            return endpoints.MapGet(ContentApi.ContentPath, (SiteContentLoader loader, HttpResponse response) =>
-            {
-                // Must be revalidated, otherwise an edited content file would not reach clients that
-                // already have a copy.
-                response.Headers.CacheControl = "no-cache";
+            await using var scope = host.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<SiteContentDbContext>();
 
-                return TypedResults.Json(loader.Current, SiteContentJsonContext.Default.SiteContent);
-            });
+            await host.Services.GetRequiredService<SiteContentCache>().RefreshAsync(db);
         }
     }
 }

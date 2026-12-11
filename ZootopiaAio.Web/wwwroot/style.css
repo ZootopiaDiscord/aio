@@ -117,7 +117,7 @@ article {
     background: rgba(46, 49, 54, 1);
 }
 
-/* content markup, rendered from site.json and therefore unscoped */
+/* content markup, rendered from the site content and therefore unscoped */
 
 .channel {
     background: var(--channel-background);
