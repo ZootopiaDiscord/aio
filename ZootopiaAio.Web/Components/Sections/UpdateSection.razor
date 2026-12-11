@@ -3,9 +3,12 @@
 
 <section class="update">
     <ul>
-        <li>
-            Last revision: @Content.LastRevision?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)
-        </li>
+        @if (Content.LastRevision is { } lastRevision)
+        {
+            <li>
+                Last revision: @lastRevision.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)
+            </li>
+        }
         <li>
             Code: <a href="https://tawmy.dev">Tawmy</a>
         </li>

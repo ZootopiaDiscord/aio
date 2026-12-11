@@ -1,52 +1,63 @@
 @inject SiteContent Content
 
-<section class="bots @(_collapsed ? "section-collapse" : null)">
+@if (HasContent)
+{
+    <section class="bots @(_collapsed ? "section-collapse" : null)">
 
-    <SectionHead Name="bots" Label="Bots" OnToggle="Toggle"/>
+        <SectionHead Name="bots" Label="Bots" OnToggle="Toggle"/>
 
-    <article>
-        <div id="bots-major">
-            @foreach (var bot in Content.Bots)
+        <article>
+            @if (Content.Bots.Count > 0)
             {
-                <div class="bot">
-                    <div class="bot-head">
-                        <img src="@WebAssets.ContentImage(bot.ImageKey)" alt="@bot.Name"/>
-                        @bot.Name
-                        @if (!string.IsNullOrEmpty(bot.OriginalName))
-                        {
-                            <span class="bot-original-name">@bot.OriginalName</span>
-                        }
-                    </div>
-                    <div class="bot-foot">
-                        PURPOSE
-                        <div class="bot-roles">
-                            @foreach (var purpose in bot.Purposes)
-                            {
-                                <div class="bot-role">@purpose</div>
-                            }
+                <div id="bots-major">
+                    @foreach (var bot in Content.Bots)
+                    {
+                        <div class="bot">
+                            <div class="bot-head">
+                                <img src="@WebAssets.ContentImage(bot.ImageKey)" alt="@bot.Name"/>
+                                @bot.Name
+                                @if (!string.IsNullOrEmpty(bot.OriginalName))
+                                {
+                                    <span class="bot-original-name">@bot.OriginalName</span>
+                                }
+                            </div>
+                            <div class="bot-foot">
+                                PURPOSE
+                                <div class="bot-roles">
+                                    @foreach (var purpose in bot.Purposes)
+                                    {
+                                        <div class="bot-role">@purpose</div>
+                                    }
+                                </div>
+                                <div class="bot-description">@bot.Description</div>
+                            </div>
                         </div>
-                        <div class="bot-description">@bot.Description</div>
-                    </div>
+                    }
                 </div>
             }
-        </div>
-        <div id="bots-minor">
-            @foreach (var bot in Content.MinorBots)
+            @if (Content.MinorBots.Count > 0)
             {
-                <div class="bot">
-                    <img src="@WebAssets.ContentImage(bot.ImageKey)" alt="@bot.Name"/>
-                    <div class="bot-minor-info"><span class="bot-minor-name">@bot.Name</span></div>
-                    <div class="bot-minor-description">@bot.Description</div>
+                <div id="bots-minor">
+                    @foreach (var bot in Content.MinorBots)
+                    {
+                        <div class="bot">
+                            <img src="@WebAssets.ContentImage(bot.ImageKey)" alt="@bot.Name"/>
+                            <div class="bot-minor-info"><span class="bot-minor-name">@bot.Name</span></div>
+                            <div class="bot-minor-description">@bot.Description</div>
+                        </div>
+                    }
                 </div>
             }
-        </div>
-    </article>
+        </article>
 
-</section>
+    </section>
+}
 
 @code {
 
     private bool _collapsed = true;
+
+    private bool HasContent => Content.Bots.Count > 0 || Content.MinorBots.Count > 0;
 
     private void Toggle()
     {

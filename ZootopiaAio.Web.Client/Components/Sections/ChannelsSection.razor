@@ -2,48 +2,51 @@
 @inject SiteContent Content
 @inject IJSRuntime JsRuntime
 
-<section class="channels @(_collapsed ? "section-collapse" : null)" id="@ContentMarkup.ChannelsAnchor">
+@if (Content.ChannelCategories.Count > 0)
+{
+    <section class="channels @(_collapsed ? "section-collapse" : null)" id="@ContentMarkup.ChannelsAnchor">
 
-    <SectionHead Name="channels" Label="Channels" OnToggle="Toggle"/>
+        <SectionHead Name="channels" Label="Channels" OnToggle="Toggle"/>
 
-    <article>
+        <article>
 
-        <div id="channel-checkboxes">
-            <input type="checkbox" id="verified-channels" name="verified channels"
-                   checked="@_showVerified" @onchange="ToggleVerified"/>
-            <label for="verified-channels">Verified</label>
+            <div id="channel-checkboxes">
+                <input type="checkbox" id="verified-channels" name="verified channels"
+                       checked="@_showVerified" @onchange="ToggleVerified"/>
+                <label for="verified-channels">Verified</label>
 
-            <input type="checkbox" id="nsfw-channels" name="nsfw section"
-                   checked="@_showNsfw" @onchange="ToggleNsfw"/>
-            <label for="nsfw-channels">NSFW</label>
-        </div>
+                <input type="checkbox" id="nsfw-channels" name="nsfw section"
+                       checked="@_showNsfw" @onchange="ToggleNsfw"/>
+                <label for="nsfw-channels">NSFW</label>
+            </div>
 
-        @foreach (var category in Content.ChannelCategories)
-        {
-            var categoryCollapsed = _collapsedCategories.Contains(category.Name);
+            @foreach (var category in Content.ChannelCategories)
+            {
+                var categoryCollapsed = _collapsedCategories.Contains(category.Name);
 
-            @* Two column grid: the category name spans both, then each channel contributes a
-               link cell and a description cell. *@
-            <ul class="@(IsVisible(category.Audience) ? null : "is-hidden")">
-                <li class="@(categoryCollapsed ? "channelCategory-closed" : null)"
-                    @onclick="() => ToggleCategory(category)">
-                    @category.Name
-                </li>
-                @foreach (var channel in category.Channels)
-                {
-                    var hidden = categoryCollapsed || !IsVisible(channel.Audience) ? "is-hidden" : null;
-
-                    <li class="@hidden">
-                        <a class="channel"
-                           href="https://discordapp.com/channels/@ServerId/@channel.Id">@channel.Name</a>
+                @* Two column grid: the category name spans both, then each channel contributes a
+                   link cell and a description cell. *@
+                <ul class="@(IsVisible(category.Audience) ? null : "is-hidden")">
+                    <li class="@(categoryCollapsed ? "channelCategory-closed" : null)"
+                        @onclick="() => ToggleCategory(category)">
+                        @category.Name
                     </li>
-                    <li class="@hidden">@channel.Description</li>
-                }
-            </ul>
-        }
+                    @foreach (var channel in category.Channels)
+                    {
+                        var hidden = categoryCollapsed || !IsVisible(channel.Audience) ? "is-hidden" : null;
 
-    </article>
-</section>
+                        <li class="@hidden">
+                            <a class="channel"
+                               href="https://discordapp.com/channels/@ServerId/@channel.Id">@channel.Name</a>
+                        </li>
+                        <li class="@hidden">@channel.Description</li>
+                    }
+                </ul>
+            }
+
+        </article>
+    </section>
+}
 
 @code {
 

@@ -1,23 +1,26 @@
 @inject SiteContent Content
 
-<section class="mods grey @(_collapsed ? "section-collapse" : null)">
+@if (Content.Moderators.Count > 0)
+{
+    <section class="mods grey @(_collapsed ? "section-collapse" : null)">
 
-    <SectionHead Name="zpd" Label="Zootopian Police" OnToggle="Toggle"/>
+        <SectionHead Name="zpd" Label="Zootopian Police" OnToggle="Toggle"/>
 
-    <article>
-        <div id="mods-wrapper">
-            @foreach (var moderator in Content.Moderators)
-            {
-                <div class="mod">
-                    <a href="https://discordapp.com/users/@moderator.DiscordId">
-                        <img src="@WebAssets.ContentImage(moderator.AvatarKey)" alt="@moderator.Name"/>
-                        <h2>@moderator.Name</h2>
-                    </a>
-                </div>
-            }
-        </div>
-    </article>
-</section>
+        <article>
+            <div id="mods-wrapper">
+                @foreach (var moderator in Content.Moderators)
+                {
+                    <div class="mod">
+                        <a href="https://discordapp.com/users/@moderator.DiscordId">
+                            <img src="@WebAssets.ContentImage(moderator.AvatarKey)" alt="@moderator.Name"/>
+                            <h2>@moderator.Name</h2>
+                        </a>
+                    </div>
+                }
+            </div>
+        </article>
+    </section>
+}
 
 @code {
 
