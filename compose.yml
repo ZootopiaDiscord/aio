@@ -8,6 +8,7 @@
     environment:
       BOT_TOKEN: ${BOT_TOKEN:?BOT_TOKEN must be set}
       INVITE_URL: https://discord.gg/tfXMdhR8bu
+      DISCORD_SERVER_ID: 164188105031680000
       KEYCLOAK_AUTHORITY: https://auth.zootopia.chat/realms/main
       KEYCLOAK_CLIENT_ID: aio
       KEYCLOAK_CERTIFICATE: /run/secrets/certificates/client.pem

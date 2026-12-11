@@ -19,8 +19,9 @@ public static class DependencyInjection
         public void AddWebServices(IConfiguration configuration)
         {
             var inviteUrl = configuration.GetRequiredSection(EnvironmentVariables.InviteUrl).Value!;
+            var serverId = configuration.GetRequiredSection(EnvironmentVariables.ServerId).Value!;
 
-            services.AddSingleton(new SiteOptions(inviteUrl));
+            services.AddSingleton(new SiteOptions(inviteUrl, serverId));
             services.AddSingleton<SiteContentLoader>();
 
             // Scoped, so a new request or circuit picks up an edited content file.

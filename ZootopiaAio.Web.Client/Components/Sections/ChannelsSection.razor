@@ -35,7 +35,7 @@
 
                     <li class="@hidden">
                         <a class="channel"
-                           href="https://discordapp.com/channels/@Content.ServerId/@channel.Id">@channel.Name</a>
+                           href="https://discordapp.com/channels/@ServerId/@channel.Id">@channel.Name</a>
                     </li>
                     <li class="@hidden">@channel.Description</li>
                 }
@@ -46,6 +46,11 @@
 </section>
 
 @code {
+
+    /// <summary>ID of the Discord server the channel links point to.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string ServerId { get; set; }
 
     private readonly HashSet<string> _collapsedCategories = [];
 
