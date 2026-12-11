@@ -4,7 +4,7 @@ namespace ZootopiaAio.Web.Contracts.Landing;
 
 public sealed record SiteContent
 {
-    public required string LastRevision { get; init; }
+    public DateOnly? LastRevision { get; init; }
     public required string ServerId { get; init; }
     public required IReadOnlyList<RuleItem> Rules { get; init; }
     public required IReadOnlyList<string> OtherRules { get; init; }

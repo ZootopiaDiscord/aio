@@ -1,9 +1,10 @@
+@using System.Globalization
 @inject SiteContent Content
 
 <section class="update">
     <ul>
         <li>
-            Last revision: @Content.LastRevision
+            Last revision: @Content.LastRevision?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)
         </li>
         <li>
             Code: <a href="https://tawmy.dev">Tawmy</a>
