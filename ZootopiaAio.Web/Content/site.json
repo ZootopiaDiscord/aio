@@ -41,7 +41,7 @@
   "otherRules": [
     "Always respect Discord's Terms of Service and do not try to abuse or exploit any of the bots."
   ],
-  "policeRules": [
+  "zpdRules": [
     {
       "text": "These rules are enforced by ZPD interpretation and discretion.",
       "subItems": []

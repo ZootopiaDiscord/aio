@@ -8,7 +8,7 @@ public sealed record SiteContent
     public required string ServerId { get; init; }
     public required IReadOnlyList<RuleItem> Rules { get; init; }
     public required IReadOnlyList<string> OtherRules { get; init; }
-    public required IReadOnlyList<RuleItem> PoliceRules { get; init; }
+    public required IReadOnlyList<RuleItem> ZpdRules { get; init; }
     public required IReadOnlyList<ChannelCategory> ChannelCategories { get; init; }
     public required IReadOnlyList<Role> Roles { get; init; }
     public required IReadOnlyList<Bot> Bots { get; init; }
