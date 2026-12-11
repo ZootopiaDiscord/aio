@@ -1,35 +1,42 @@
+using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 
 namespace ZootopiaAio.Web.Client;
 
 /// <summary>
-/// Expands the inline markup used in <c>Content/site.json</c> into HTML.
+/// Expands <c>&lt;channel&gt;…&lt;/&gt;</c>, <c>&lt;command&gt;…&lt;/&gt;</c> and <c>&lt;u&gt;…&lt;/u&gt;</c> into HTML.
+/// Content comes from mods, so all text is HTML-encoded first and any other tag stays text.
 /// </summary>
-/// <remarks>
-/// Content text may use <c>&lt;channel&gt;name&lt;/&gt;</c> to link to a channel and
-/// <c>&lt;command&gt;text&lt;/&gt;</c> to format a command. Everything else is passed through as
-/// HTML, so content is trusted and must not come from user input.
-/// </remarks>
 public static partial class ContentMarkup
 {
-    /// <summary>Anchor of the channels section, jumped to by channel references.</summary>
     public const string ChannelsAnchor = "channels";
 
-    /// <summary>
-    /// Turns content markup into HTML ready to be rendered.
-    /// </summary>
     public static MarkupString ToHtml(string text)
     {
-        var html = ChannelTag().Replace(text, $"""<a class="channel" href="#{ChannelsAnchor}">$1</a>""");
+        var html = WebUtility.HtmlEncode(text);
+        html = ChannelTag().Replace(html, $"""<a class="channel" href="#{ChannelsAnchor}">$1</a>""");
         html = CommandTag().Replace(html, """<span class="command">$1</span>""");
+        html = UnderlineTag().Replace(html, "<u>$1</u>");
 
         return new MarkupString(html);
     }
 
-    [GeneratedRegex(@"<channel>(.*?)</>", RegexOptions.Singleline)]
+    public static IReadOnlyList<string> FindDisallowedTags(string text) =>
+        [.. AnyTag().Matches(text).Select(match => match.Value).Where(tag => !AllowedTags.Contains(tag))];
+
+    private static readonly HashSet<string> AllowedTags = ["<channel>", "<command>", "</>", "<u>", "</u>"];
+
+    [GeneratedRegex("&lt;channel&gt;(.*?)&lt;/&gt;", RegexOptions.Singleline)]
     private static partial Regex ChannelTag();
 
-    [GeneratedRegex(@"<command>(.*?)</>", RegexOptions.Singleline)]
+    [GeneratedRegex("&lt;command&gt;(.*?)&lt;/&gt;", RegexOptions.Singleline)]
     private static partial Regex CommandTag();
+
+    [GeneratedRegex("&lt;u&gt;(.*?)&lt;/u&gt;", RegexOptions.Singleline)]
+    private static partial Regex UnderlineTag();
+
+    // Requires a letter, "/" or "!" after "<", so "a < b" and "<3" are no tags.
+    [GeneratedRegex("<[a-zA-Z/!][^>]*>")]
+    private static partial Regex AnyTag();
 }
