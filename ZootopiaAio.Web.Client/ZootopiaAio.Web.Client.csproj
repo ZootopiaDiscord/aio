@@ -17,4 +17,8 @@
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\ZootopiaAio.Web.Contracts\ZootopiaAio.Web.Contracts.csproj"/>
+    </ItemGroup>
+
 </Project>

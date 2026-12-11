@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace ZootopiaAio.Web.Client.Models;
+namespace ZootopiaAio.Web.Contracts.Landing;
 
 public sealed record SiteContent
 {

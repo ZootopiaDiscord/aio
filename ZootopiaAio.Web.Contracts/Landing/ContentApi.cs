@@ -1,4 +1,4 @@
-namespace ZootopiaAio.Web.Client;
+namespace ZootopiaAio.Web.Contracts.Landing;
 
 /// <summary>
 /// The contract between the server that serves the site content and the WebAssembly client that

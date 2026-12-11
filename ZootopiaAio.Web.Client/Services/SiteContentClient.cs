@@ -1,4 +1,4 @@
-using ZootopiaAio.Web.Client.Models;
+using ZootopiaAio.Web.Contracts.Landing;
 
 namespace ZootopiaAio.Web.Client.Services;
 

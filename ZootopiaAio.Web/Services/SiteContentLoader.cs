@@ -1,6 +1,5 @@
 using System.Text.Json;
-using ZootopiaAio.Web.Client.Models;
-using ZootopiaAio.Web.Client.Services;
+using ZootopiaAio.Web.Contracts.Landing;
 
 namespace ZootopiaAio.Web.Services;
 

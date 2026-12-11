@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ZootopiaAio.Web.Client;
-using ZootopiaAio.Web.Client.Services;
+using ZootopiaAio.Web.Contracts.Landing;
 using ZootopiaAio.Web.Services;
 
 namespace ZootopiaAio.Web;

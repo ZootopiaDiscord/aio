@@ -11,6 +11,7 @@ COPY ["ZootopiaAio/ZootopiaAio.csproj", "ZootopiaAio/"]
 COPY ["ZootopiaAio.Bot/ZootopiaAio.Bot.csproj", "ZootopiaAio.Bot/"]
 COPY ["ZootopiaAio.Web/ZootopiaAio.Web.csproj", "ZootopiaAio.Web/"]
 COPY ["ZootopiaAio.Web.Client/ZootopiaAio.Web.Client.csproj", "ZootopiaAio.Web.Client/"]
+COPY ["ZootopiaAio.Web.Contracts/ZootopiaAio.Web.Contracts.csproj", "ZootopiaAio.Web.Contracts/"]
 RUN dotnet restore "ZootopiaAio/ZootopiaAio.csproj"
 COPY . .
 WORKDIR "/src/ZootopiaAio"

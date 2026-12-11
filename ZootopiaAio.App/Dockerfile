@@ -4,6 +4,7 @@ WORKDIR /src
 
 COPY ["global.json", "./"]
 COPY ["ZootopiaAio.App/ZootopiaAio.App.csproj", "ZootopiaAio.App/"]
+COPY ["ZootopiaAio.Web.Contracts/ZootopiaAio.Web.Contracts.csproj", "ZootopiaAio.Web.Contracts/"]
 RUN dotnet restore "ZootopiaAio.App/ZootopiaAio.App.csproj"
 
 COPY . .
