@@ -5,6 +5,8 @@
     depends_on:
       valkey:
         condition: service_healthy
+      postgres:
+        condition: service_healthy
     environment:
       BOT_TOKEN: ${BOT_TOKEN:?BOT_TOKEN must be set}
       INVITE_URL: https://discord.gg/tfXMdhR8bu
@@ -16,6 +18,7 @@
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: true
       VALKEY_HOST: valkey
       VALKEY_PASSWORD: ${VALKEY_PASSWORD:?VALKEY_PASSWORD must be set}
+      POSTGRES_CONNECTION: Host=postgres;Database=aio;Username=aio;Password=${DB_PASSWORD:?DB_PASSWORD must be set}
       DATAPROTECTION_CERTIFICATE: /run/secrets/certificates/data-protection.pem
       DATAPROTECTION_PRIVATE_KEY: /run/secrets/certificates/data-protection.key
     volumes:
@@ -56,5 +59,21 @@
       timeout: 3s
       retries: 5
 
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aio
+      POSTGRES_USER: aio
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U aio -d aio" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 volumes:
   valkey-data:
+  postgres-data:

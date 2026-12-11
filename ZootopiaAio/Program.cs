@@ -20,6 +20,8 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
+await app.MigrateWebDatabaseAsync();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -35,4 +37,4 @@ app.MapRazorComponents<App>()
 
 app.Logger.LogInformation("Zootopia AIO, Version {v}", version.ToString(3));
 
-app.Run();
+await app.RunAsync();
