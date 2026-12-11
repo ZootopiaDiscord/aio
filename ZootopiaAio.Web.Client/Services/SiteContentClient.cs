@@ -8,7 +8,7 @@ namespace ZootopiaAio.Web.Client.Services;
 public static class SiteContentClient
 {
     /// <summary>
-    /// Reads the content from <see cref="ContentApi.ContentPath" />.
+    /// Read the content from <see cref="ContentApi.ContentPath" />.
     /// </summary>
     /// <remarks>
     /// Called during startup, before the host is built, so the content is already in the container by

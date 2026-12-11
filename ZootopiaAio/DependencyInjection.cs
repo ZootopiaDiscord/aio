@@ -13,7 +13,7 @@ internal static class DependencyInjection
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the cookie and OpenID Connect handlers, the Valkey-backed session, token and data protection
+        /// Register the cookie and OpenID Connect handlers, the Valkey-backed session, token and data protection
         /// stores, and the forwarded headers.
         /// </summary>
         public void AddAuthenticationServices(IConfiguration configuration)
@@ -53,7 +53,7 @@ internal static class DependencyInjection
     extension(WebApplication app)
     {
         /// <summary>
-        /// Maps the sign-in and sign-out endpoints, the client-facing BFF endpoints, and the two endpoints Keycloak
+        /// Map the sign-in and sign-out endpoints, the client-facing BFF endpoints, and the two endpoints Keycloak
         /// calls server to server.
         /// </summary>
         public void MapAuthenticationEndpoints()
