@@ -1,0 +1,10 @@
+@page "/mod/landing-page"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+
+<PageTitle>Landing page</PageTitle>
+<PageHeader BackHref="mod">Landing page</PageHeader>
+
+<NavList Label="Landing page">
+    <NavListItem Href="mod/landing-page/rules">Rules</NavListItem>
+</NavList>

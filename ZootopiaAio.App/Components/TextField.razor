@@ -1,0 +1,49 @@
+@* Labelled text input showing server errors. Bind with @bind-Value. *@
+<div class="flex flex-col gap-1">
+    <label for="@_id" class="text-sm @(ShowLabel ? string.Empty : "sr-only")">@Label</label>
+    <textarea id="@_id" rows="1" value="@Value" @onchange="OnChangeAsync"
+              aria-invalid="@(Errors.Count > 0 ? "true" : null)"
+              aria-describedby="@(Errors.Count > 0 ? ErrorsId : null)"
+              class="@InputClass field-sizing-content resize-none"></textarea>
+    @if (Errors.Count > 0)
+    {
+        <ul id="@ErrorsId" class="text-sm text-red-600 dark:text-red-400">
+            @foreach (var error in Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+
+    private readonly string _id = $"field-{Guid.NewGuid():N}";
+
+    private string ErrorsId => $"{_id}-errors";
+
+    /// <summary>Read by screen readers even when <see cref="ShowLabel" /> is false.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Label { get; set; }
+
+    [Parameter]
+    public bool ShowLabel { get; set; } = true;
+
+    [Parameter]
+    [EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Errors { get; set; } = [];
+
+    private string InputClass =>
+        "w-full px-3 py-2 rounded-lg bg-surface inset-ring focus-visible:outline-2 focus-visible:outline-zoot-dark " +
+        (Errors.Count > 0 ? "inset-ring-red-600 dark:inset-ring-red-400" : "inset-ring-current/20");
+
+    private Task OnChangeAsync(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value as string ?? string.Empty);
+
+}

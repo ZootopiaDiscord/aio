@@ -1,0 +1,20 @@
+using Refit;
+using ZootopiaAio.Web.Contracts.EditContent;
+
+namespace ZootopiaAio.App.Features.EditContent;
+
+/// <summary>
+/// Refit interface for the content editing endpoints. Use <see cref="ContentEditorClient" />, which turns the
+/// answers into typed results.
+/// </summary>
+internal interface IContentEditorApi
+{
+    /// <summary>Read all sections with their current versions.</summary>
+    [Get(EditContentApi.ContentPath)]
+    Task<EditableContent> GetAsync(CancellationToken ct = default);
+
+    /// <summary>Save the Rules section.</summary>
+    [Put($"{EditContentApi.ContentPath}/{EditContentApi.RulesPath}")]
+    Task<IApiResponse<SaveSectionResponse>> SaveRulesAsync([Body] SaveRulesRequest request,
+        CancellationToken ct = default);
+}

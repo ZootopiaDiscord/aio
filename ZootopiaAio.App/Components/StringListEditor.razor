@@ -1,0 +1,34 @@
+@* Editable list of single-line texts. Mutates Items in place. *@
+<ListEditor TItem="string" Items="Items" ItemName="@ItemName" NewItem="() => string.Empty" OnChange="OnChange">
+    <ItemTemplate>
+        <TextField Label="@($"{ItemName} {context.Index + 1}")" ShowLabel="false"
+                   Value="@context.Item" ValueChanged="value => SetAsync(context.Index, value)"
+                   Errors="@ErrorsFor(context.Index)"/>
+    </ItemTemplate>
+</ListEditor>
+
+@code {
+
+    [Parameter]
+    [EditorRequired]
+    public required List<string> Items { get; set; }
+
+    /// <summary>Lower-case entry name for labels, e.g. "sub-item".</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string ItemName { get; set; }
+
+    /// <summary>Server errors for the text at an index.</summary>
+    [Parameter]
+    public Func<int, IReadOnlyList<string>> ErrorsFor { get; set; } = _ => [];
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private Task SetAsync(int index, string value)
+    {
+        Items[index] = value;
+        return OnChange.InvokeAsync();
+    }
+
+}

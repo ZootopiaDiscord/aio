@@ -1,0 +1,188 @@
+@page "/mod/landing-page/rules"
+@using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+@inject IJSRuntime Js
+
+<PageTitle>Rules</PageTitle>
+<PageHeader BackHref="mod/landing-page">Rules</PageHeader>
+
+<NavigationLock ConfirmExternalNavigation="IsDirty" OnBeforeInternalNavigation="ConfirmLeaveAsync"/>
+
+<div class="mx-(--gutter) flex flex-col gap-4">
+    @if (_form is null)
+    {
+        <p role="status">@(_failure ?? "Loading…")</p>
+    }
+    else
+    {
+        <form @onsubmit="SaveAsync" class="flex flex-col gap-4">
+            <p class="text-sm opacity-70">@MarkupHint</p>
+            <ListEditor TItem="RuleItemForm" Items="_form.Items" ItemName="rule" NewItem="() => new RuleItemForm()"
+                        OnChange="ClearErrors">
+                <ItemTemplate>
+                    <TextField Label="@($"Rule {context.Index + 1}")" ShowLabel="false"
+                               @bind-Value="context.Item.Text"
+                               Errors="@_errors.For($"content.items[{context.Index}].text")"/>
+                </ItemTemplate>
+                <ItemDetails>
+                    <fieldset class="flex flex-col gap-1">
+                        <legend class="text-sm mb-1">Sub-items</legend>
+                        <StringListEditor Items="context.Item.SubItems" ItemName="sub-item"
+                                          ErrorsFor="@(i => _errors.For($"content.items[{context.Index}].subItems[{i}]"))"
+                                          OnChange="ClearErrors"/>
+                    </fieldset>
+                </ItemDetails>
+            </ListEditor>
+
+            <div role="alert" class="text-red-600 dark:text-red-400">
+                @if (_failure is not null)
+                {
+                    <p>@_failure</p>
+                }
+                @if (_conflict is not null)
+                {
+                    <p>@_conflict</p>
+                    <button type="button" class="underline cursor-pointer" @onclick="ReloadAsync">
+                        Reload and discard my changes
+                    </button>
+                }
+                @if (_errors.Any)
+                {
+                    <p>Nothing was saved. Fix the marked fields and save again.</p>
+                    <ul>
+                        @foreach (var error in _errors.General)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="flex items-center gap-3">
+                <ZootButton type="submit" disabled="@_saving">Save</ZootButton>
+                <span role="status">@(_saved && !IsDirty ? "Saved." : string.Empty)</span>
+            </div>
+        </form>
+    }
+</div>
+
+@code {
+
+    private const string MarkupHint = "Allowed markup: <channel>name</>, <command>/name</> and <u>text</u>.";
+
+    private RulesForm? _form;
+
+    private int _version;
+
+    /// <summary>Last loaded or saved content, to detect unsaved changes.</summary>
+    private string _savedJson = string.Empty;
+
+    private FieldErrors _errors = FieldErrors.None;
+    private string? _conflict;
+    private string? _failure;
+    private bool _saving;
+    private bool _saved;
+
+    private bool IsDirty => _form is not null && Serialize(_form.ToContent()) != _savedJson;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _failure = null;
+
+        try
+        {
+            var content = await Client.GetAsync();
+            _form = RulesForm.From(content.Rules.Content);
+            _version = content.Rules.Version;
+            _savedJson = Serialize(content.Rules.Content);
+        }
+        catch (Refit.ApiExceptionBase)
+        {
+            _failure = "The rules could not be loaded. Check your connection and reload the page.";
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        _conflict = null;
+        _saved = false;
+        ClearErrors();
+        await LoadAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null || _saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _saved = false;
+        _conflict = null;
+        _failure = null;
+        ClearErrors();
+
+        var content = _form.ToContent();
+
+        try
+        {
+            var result = await Client.SaveRulesAsync(new SaveRulesRequest { Version = _version, Content = content });
+
+            switch (result)
+            {
+                case SaveSucceeded succeeded:
+                    _version = succeeded.Version;
+                    _savedJson = Serialize(content);
+                    _saved = true;
+                    break;
+                case SaveConflict conflict:
+                    _conflict = conflict.Message;
+                    break;
+                case SaveInvalid invalid:
+                    _errors = invalid.Errors;
+                    break;
+            }
+        }
+        catch (Refit.ApiExceptionBase)
+        {
+            _failure = "Saving failed. Check your connection and try again.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void ClearErrors() => _errors = FieldErrors.None;
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await ConfirmAsync("Leave this page and discard your unsaved changes?"))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    /// <summary>Show the browser's confirm dialog. Answer false if it fails, so no changes are lost.</summary>
+    private async Task<bool> ConfirmAsync(string message)
+    {
+        try
+        {
+            return await Js.InvokeAsync<bool>("confirm", message);
+        }
+        catch (JSException)
+        {
+            return false;
+        }
+    }
+
+    private static string Serialize(RulesContent content) =>
+        JsonSerializer.Serialize(content, EditContentJsonContext.Default.RulesContent);
+
+}

@@ -1,0 +1,94 @@
+@typeparam TItem
+@* Editable list with move/remove buttons per entry and an add button. Mutates Items in place. *@
+
+<div class="flex flex-col gap-2">
+    @if (Items.Count > 0)
+    {
+        <ol class="rounded-lg overflow-hidden divide-y bg-black/5 divide-current/10 dark:bg-black/25">
+            @for (var i = 0; i < Items.Count; i++)
+            {
+                var index = i;
+                var number = index + 1;
+                <li class="flex flex-wrap items-start gap-2 px-4 py-3">
+                    <div class="flex-1 basis-56 min-w-0 flex flex-col gap-2">
+                        @ItemTemplate(new ListEditorItem<TItem>(Items[index], index))
+                    </div>
+                    <div class="flex shrink-0 gap-1 ml-auto">
+                        <button type="button" class="@ButtonClass" disabled="@(index is 0)"
+                                aria-label="@($"Move {ItemName} {number} up")"
+                                @onclick="() => MoveAsync(index, index - 1)">↑
+                        </button>
+                        <button type="button" class="@ButtonClass" disabled="@(index == Items.Count - 1)"
+                                aria-label="@($"Move {ItemName} {number} down")"
+                                @onclick="() => MoveAsync(index, index + 1)">↓
+                        </button>
+                        <button type="button" class="@ButtonClass"
+                                aria-label="@($"Remove {ItemName} {number}")"
+                                @onclick="() => RemoveAsync(index)">✕
+                        </button>
+                    </div>
+                    @if (ItemDetails is not null)
+                    {
+                        <div class="basis-full min-w-0">
+                            @ItemDetails(new ListEditorItem<TItem>(Items[index], index))
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+    }
+    <div>
+        <button type="button" class="@ButtonClass" @onclick="AddAsync">Add @ItemName</button>
+    </div>
+</div>
+
+@code {
+
+    private const string ButtonClass =
+        "px-3 py-2 rounded-lg cursor-pointer bg-black/5 hover:bg-black/10 active:bg-black/15 " +
+        "dark:bg-black/25 dark:hover:bg-black/35 disabled:opacity-30 disabled:cursor-default " +
+        "focus-visible:outline-2 focus-visible:outline-zoot-dark";
+
+    [Parameter]
+    [EditorRequired]
+    public required List<TItem> Items { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment<ListEditorItem<TItem>> ItemTemplate { get; set; }
+
+    /// <summary>Optional full-width content below an entry, e.g. a nested list.</summary>
+    [Parameter]
+    public RenderFragment<ListEditorItem<TItem>>? ItemDetails { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required Func<TItem> NewItem { get; set; }
+
+    /// <summary>Lower-case entry name for button labels, e.g. "rule".</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string ItemName { get; set; }
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private Task AddAsync()
+    {
+        Items.Add(NewItem());
+        return OnChange.InvokeAsync();
+    }
+
+    private Task MoveAsync(int from, int to)
+    {
+        (Items[from], Items[to]) = (Items[to], Items[from]);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task RemoveAsync(int index)
+    {
+        Items.RemoveAt(index);
+        return OnChange.InvokeAsync();
+    }
+
+}
