@@ -11,4 +11,7 @@ public static class EditContentApi
 
     /// <summary>Route of the Rules section, relative to <see cref="ContentPath" />.</summary>
     public const string RulesPath = "rules";
+
+    /// <summary>Route of the Other rules section, relative to <see cref="ContentPath" />.</summary>
+    public const string OtherRulesPath = "other-rules";
 }

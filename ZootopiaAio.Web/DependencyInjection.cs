@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Data;
 using ZootopiaAio.Web.Features.EditContent.SaveSection;
+using ZootopiaAio.Web.Features.EditContent.Sections.OtherRules;
 using ZootopiaAio.Web.Features.EditContent.Sections.Rules;
 using ZootopiaAio.Web.Features.Landing;
 
@@ -30,6 +31,7 @@ public static class DependencyInjection
             services.AddDbContext<SiteContentDbContext>(options => options.UseSiteContentDatabase(postgresConnection));
 
             services.AddScoped<ISectionStore<RulesContent>, RulesStore>();
+            services.AddScoped<ISectionStore<OtherRulesContent>, OtherRulesStore>();
 
             // Scoped, so a new request or circuit picks up content saved since the last one.
             services.AddScoped(provider => provider.GetRequiredService<SiteContentCache>().Current);
