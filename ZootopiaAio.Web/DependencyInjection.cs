@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Data;
 using ZootopiaAio.Web.Features.EditContent.SaveSection;
+using ZootopiaAio.Web.Features.EditContent.Sections.Bots;
 using ZootopiaAio.Web.Features.EditContent.Sections.Channels;
 using ZootopiaAio.Web.Features.EditContent.Sections.OtherRules;
 using ZootopiaAio.Web.Features.EditContent.Sections.Roles;
@@ -38,6 +39,7 @@ public static class DependencyInjection
             services.AddScoped<ISectionStore<ZpdRulesContent>, ZpdRulesStore>();
             services.AddScoped<ISectionStore<ChannelsContent>, ChannelsStore>();
             services.AddScoped<ISectionStore<RolesContent>, RolesStore>();
+            services.AddScoped<ISectionStore<BotsContent>, BotsStore>();
 
             // Scoped, so a new request or circuit picks up content saved since the last one.
             services.AddScoped(provider => provider.GetRequiredService<SiteContentCache>().Current);
