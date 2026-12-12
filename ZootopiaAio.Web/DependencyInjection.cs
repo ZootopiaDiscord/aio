@@ -8,6 +8,7 @@ using ZootopiaAio.Web.Data;
 using ZootopiaAio.Web.Features.EditContent.SaveSection;
 using ZootopiaAio.Web.Features.EditContent.Sections.OtherRules;
 using ZootopiaAio.Web.Features.EditContent.Sections.Rules;
+using ZootopiaAio.Web.Features.EditContent.Sections.ZpdRules;
 using ZootopiaAio.Web.Features.Landing;
 
 namespace ZootopiaAio.Web;
@@ -32,6 +33,7 @@ public static class DependencyInjection
 
             services.AddScoped<ISectionStore<RulesContent>, RulesStore>();
             services.AddScoped<ISectionStore<OtherRulesContent>, OtherRulesStore>();
+            services.AddScoped<ISectionStore<ZpdRulesContent>, ZpdRulesStore>();
 
             // Scoped, so a new request or circuit picks up content saved since the last one.
             services.AddScoped(provider => provider.GetRequiredService<SiteContentCache>().Current);
