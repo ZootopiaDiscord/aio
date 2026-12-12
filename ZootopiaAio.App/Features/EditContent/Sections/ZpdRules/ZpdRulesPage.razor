@@ -5,8 +5,8 @@
 @attribute [Authorize(Policy = ZootPolicies.Mod)]
 @inject ContentEditorClient Client
 
-<PageTitle>ZPD rules</PageTitle>
-<PageHeader BackHref="mod/landing-page">ZPD rules</PageHeader>
+<PageTitle>ZPD Rules</PageTitle>
+<PageHeader BackHref="mod/landing-page">ZPD Rules</PageHeader>
 
 <SectionEditor TForm="ZpdRulesForm" TContent="ZpdRulesContent" SectionName="ZPD rules" Select="c => c.ZpdRules"
                Save="(version, content) => Client.SaveZpdRulesAsync(new SaveZpdRulesRequest { Version = version, Content = content })">
