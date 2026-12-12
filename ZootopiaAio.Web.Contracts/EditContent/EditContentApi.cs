@@ -26,4 +26,7 @@ public static class EditContentApi
 
     /// <summary>Route of the Bots section, relative to <see cref="ContentPath" />.</summary>
     public const string BotsPath = "bots";
+
+    /// <summary>Route of the Minor bots section, relative to <see cref="ContentPath" />.</summary>
+    public const string MinorBotsPath = "minor-bots";
 }
