@@ -22,4 +22,9 @@ internal interface IContentEditorApi
     [Put($"{EditContentApi.ContentPath}/{EditContentApi.OtherRulesPath}")]
     Task<IApiResponse<SaveSectionResponse>> SaveOtherRulesAsync([Body] SaveOtherRulesRequest request,
         CancellationToken ct = default);
+
+    /// <summary>Save the ZPD rules section.</summary>
+    [Put($"{EditContentApi.ContentPath}/{EditContentApi.ZpdRulesPath}")]
+    Task<IApiResponse<SaveSectionResponse>> SaveZpdRulesAsync([Body] SaveZpdRulesRequest request,
+        CancellationToken ct = default);
 }

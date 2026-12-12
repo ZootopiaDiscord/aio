@@ -1,0 +1,29 @@
+@page "/mod/landing-page/zpd-rules"
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.App.Features.EditContent.Sections.Rules
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+
+<PageTitle>ZPD rules</PageTitle>
+<PageHeader BackHref="mod/landing-page">ZPD rules</PageHeader>
+
+<SectionEditor TForm="ZpdRulesForm" TContent="ZpdRulesContent" SectionName="ZPD rules" Select="c => c.ZpdRules"
+               Save="(version, content) => Client.SaveZpdRulesAsync(new SaveZpdRulesRequest { Version = version, Content = content })">
+    <ListEditor TItem="RuleItemForm" Items="context.Form.Items" ItemName="rule" NewItem="() => new RuleItemForm()"
+                OnChange="context.OnChange">
+        <ItemTemplate Context="item">
+            <TextField Label="@($"Rule {item.Index + 1}")" ShowLabel="false"
+                       @bind-Value="item.Item.Text"
+                       Errors="@context.Errors.For($"content.items[{item.Index}].text")"/>
+        </ItemTemplate>
+        <ItemDetails Context="item">
+            <fieldset class="flex flex-col gap-1">
+                <legend class="text-sm mb-1">Sub-items</legend>
+                <StringListEditor Items="item.Item.SubItems" ItemName="sub-item"
+                                  ErrorsFor="@(i => context.Errors.For($"content.items[{item.Index}].subItems[{i}]"))"
+                                  OnChange="context.OnChange"/>
+            </fieldset>
+        </ItemDetails>
+    </ListEditor>
+</SectionEditor>
