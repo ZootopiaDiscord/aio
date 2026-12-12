@@ -18,7 +18,6 @@ public sealed class GetEditableContentEndpoint(SiteContentDbContext db) : Endpoi
     {
         Get("/");
         Group<ModGroup>();
-        SerializerContext(EditContentJsonContext.Default);
     }
 
     public override async Task HandleAsync(CancellationToken ct)

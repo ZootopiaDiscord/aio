@@ -1,8 +1,12 @@
+using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Data;
+using ZootopiaAio.Web.Features.EditContent.SaveSection;
+using ZootopiaAio.Web.Features.EditContent.Sections.Rules;
 using ZootopiaAio.Web.Features.Landing;
 
 namespace ZootopiaAio.Web;
@@ -25,6 +29,8 @@ public static class DependencyInjection
             services.AddSingleton<SiteContentCache>();
             services.AddDbContext<SiteContentDbContext>(options => options.UseSiteContentDatabase(postgresConnection));
 
+            services.AddScoped<ISectionStore<RulesContent>, RulesStore>();
+
             // Scoped, so a new request or circuit picks up content saved since the last one.
             services.AddScoped(provider => provider.GetRequiredService<SiteContentCache>().Current);
         }
@@ -32,6 +38,14 @@ public static class DependencyInjection
 
     extension(IHost host)
     {
+        /// <summary>
+        /// Register the command handlers FastEndpoints cannot find on its own, because they are generic.
+        /// </summary>
+        public void RegisterWebCommands()
+        {
+            host.Services.RegisterGenericCommand(typeof(SaveSectionCommand<>), typeof(SaveSectionHandler<>));
+        }
+
         /// <summary>
         /// Bring the site content database up to the newest migration. Runs before the host starts serving,
         /// so no request sees an outdated schema.

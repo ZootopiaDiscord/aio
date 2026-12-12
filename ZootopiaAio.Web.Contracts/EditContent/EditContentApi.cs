@@ -8,4 +8,7 @@ public static class EditContentApi
 {
     /// <summary>Route prefix of every editing endpoint, and the route the editable content is read from.</summary>
     public const string ContentPath = "/bff/content";
+
+    /// <summary>Route of the Rules section, relative to <see cref="ContentPath" />.</summary>
+    public const string RulesPath = "rules";
 }

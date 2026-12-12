@@ -47,3 +47,11 @@ public sealed record SaveModeratorsRequest
     public required int Version { get; init; }
     public required ModeratorsContent Content { get; init; }
 }
+
+/// <summary>
+/// The answer to a successful save. The editor sends <see cref="Version" /> with its next save of the section.
+/// </summary>
+public sealed record SaveSectionResponse
+{
+    public required int Version { get; init; }
+}

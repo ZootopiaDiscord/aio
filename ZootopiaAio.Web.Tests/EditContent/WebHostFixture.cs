@@ -1,0 +1,95 @@
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using FastEndpoints;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Testcontainers.PostgreSql;
+using ZootopiaAio.Web.Features.EditContent;
+
+namespace ZootopiaAio.Web.Tests.EditContent;
+
+/// <summary>
+/// The FastEndpoints pipeline of <c>ZootopiaAio.Web</c> against a real Postgres in a container, with every request
+/// signed in as a mod. Leaves out the rest of the host, which needs Keycloak, Valkey and Discord.
+/// </summary>
+public sealed class WebHostFixture : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
+
+    private WebApplication? _app;
+
+    public HttpClient Client { get; private set; } = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.StartAsync();
+
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["INVITE_URL"] = "https://discord.gg/test",
+            ["DISCORD_SERVER_ID"] = "1",
+            ["POSTGRES_CONNECTION"] = _postgres.GetConnectionString()
+        });
+
+        builder.Services.AddWebServices(builder.Configuration);
+        builder.Services.AddAuthentication(ModAuthenticationHandler.SchemeName)
+            .AddScheme<AuthenticationSchemeOptions, ModAuthenticationHandler>(ModAuthenticationHandler.SchemeName, null);
+        builder.Services.AddAuthorization(options =>
+            options.AddPolicy(ModGroup.Policy, policy => policy.RequireAuthenticatedUser()));
+        builder.Services.AddFastEndpoints(options =>
+        {
+            options.DisableAutoDiscovery = true;
+            options.Assemblies = [typeof(ModGroup).Assembly];
+        });
+
+        _app = builder.Build();
+        _app.RegisterWebCommands();
+
+        await _app.MigrateWebDatabaseAsync();
+        await _app.LoadSiteContentAsync();
+
+        _app.UseAuthentication();
+        _app.UseAuthorization();
+        _app.UseFastEndpoints(config => config.Errors.UseProblemDetails());
+
+        await _app.StartAsync();
+        Client = _app.GetTestClient();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_app is not null)
+        {
+            await _app.DisposeAsync();
+        }
+
+        await _postgres.DisposeAsync();
+    }
+
+    /// <summary>Sign in every request as the same mod.</summary>
+    private sealed class ModAuthenticationHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    {
+        public const string SchemeName = "Test";
+
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+        {
+            var identity = new ClaimsIdentity(
+                [new Claim("sub", "test-mod"), new Claim(ClaimTypes.Name, "Test Mod")], SchemeName);
+            var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
+
+            return Task.FromResult(AuthenticateResult.Success(ticket));
+        }
+    }
+}

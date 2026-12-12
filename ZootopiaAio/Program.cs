@@ -26,6 +26,8 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
+app.RegisterWebCommands();
+
 await app.MigrateWebDatabaseAsync();
 await app.LoadSiteContentAsync();
 
