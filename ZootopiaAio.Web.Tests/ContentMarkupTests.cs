@@ -86,4 +86,12 @@ public class ContentMarkupTests
 
         Assert.Equal(["<script>", "</script>", "<img src=x onerror=alert(1)>", "<b>", "</b>"], tags);
     }
+
+    [Fact]
+    public void FindTags_FindsAllowedAndOtherTags()
+    {
+        var tags = ContentMarkup.FindTags("<channel>a</> <u>b</u> <b>c</b> and 1 < 2");
+
+        Assert.Equal(["<channel>", "</>", "<u>", "</u>", "<b>", "</b>"], tags);
+    }
 }

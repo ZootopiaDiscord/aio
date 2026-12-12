@@ -28,5 +28,25 @@ internal static class ContentMarkupValidation
                     "Only <channel>…</>, <command>…</> and <u>…</u> are allowed.");
             }
         });
+
+        /// <summary>
+        /// Reject text with any tag, for fields the landing page shows as plain text. Such a tag would show as
+        /// text, so the mod gets a clear error instead.
+        /// </summary>
+        public IRuleBuilderOptionsConditions<T, string> NoTags() => rule.Custom((text, context) =>
+        {
+            // A missing text is reported by the rule's own NotEmpty or NotNull check.
+            if (text is null)
+            {
+                return;
+            }
+
+            var tags = ContentMarkup.FindTags(text);
+
+            if (tags.Count > 0)
+            {
+                context.AddFailure($"Contains tags, which are not allowed here: {string.Join(", ", tags)}.");
+            }
+        });
     }
 }

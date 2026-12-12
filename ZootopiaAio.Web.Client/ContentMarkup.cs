@@ -22,8 +22,13 @@ public static partial class ContentMarkup
         return new MarkupString(html);
     }
 
+    /// <summary>Find every tag in <paramref name="text" />, for fields that are shown as plain text.</summary>
+    public static IReadOnlyList<string> FindTags(string text) =>
+        [.. AnyTag().Matches(text).Select(match => match.Value)];
+
+    /// <summary>Find every tag in <paramref name="text" /> that <see cref="ToHtml" /> does not expand.</summary>
     public static IReadOnlyList<string> FindDisallowedTags(string text) =>
-        [.. AnyTag().Matches(text).Select(match => match.Value).Where(tag => !AllowedTags.Contains(tag))];
+        [.. FindTags(text).Where(tag => !AllowedTags.Contains(tag))];
 
     private static readonly HashSet<string> AllowedTags = ["<channel>", "<command>", "</>", "<u>", "</u>"];
 

@@ -17,4 +17,7 @@ public static class EditContentApi
 
     /// <summary>Route of the ZPD rules section, relative to <see cref="ContentPath" />.</summary>
     public const string ZpdRulesPath = "zpd-rules";
+
+    /// <summary>Route of the Channels section, relative to <see cref="ContentPath" />.</summary>
+    public const string ChannelsPath = "channels";
 }
