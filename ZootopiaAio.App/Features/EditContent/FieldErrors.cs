@@ -4,10 +4,10 @@ namespace ZootopiaAio.App.Features.EditContent;
 /// A server validation error. <see cref="Name" /> is a field path like <c>content.items[0].text</c>, or e.g.
 /// <c>generalErrors</c> for errors without a field.
 /// </summary>
-internal sealed record FieldError(string Name, string Reason);
+public sealed record FieldError(string Name, string Reason);
 
 /// <summary>Validation errors of one save, looked up by field path.</summary>
-internal sealed class FieldErrors(IReadOnlyList<FieldError> errors)
+public sealed class FieldErrors(IReadOnlyList<FieldError> errors)
 {
     private const string ContentPrefix = "content.";
 

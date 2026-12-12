@@ -4,7 +4,7 @@ using ZootopiaAio.Web.Contracts.Landing;
 namespace ZootopiaAio.App.Features.EditContent.Sections.Rules;
 
 /// <summary>Mutable copy of <see cref="RulesContent" /> for form binding.</summary>
-internal sealed class RulesForm
+internal sealed class RulesForm : ISectionForm<RulesForm, RulesContent>
 {
     public List<RuleItemForm> Items { get; } = [];
 

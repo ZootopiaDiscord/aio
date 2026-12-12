@@ -17,4 +17,9 @@ internal interface IContentEditorApi
     [Put($"{EditContentApi.ContentPath}/{EditContentApi.RulesPath}")]
     Task<IApiResponse<SaveSectionResponse>> SaveRulesAsync([Body] SaveRulesRequest request,
         CancellationToken ct = default);
+
+    /// <summary>Save the Other rules section.</summary>
+    [Put($"{EditContentApi.ContentPath}/{EditContentApi.OtherRulesPath}")]
+    Task<IApiResponse<SaveSectionResponse>> SaveOtherRulesAsync([Body] SaveOtherRulesRequest request,
+        CancellationToken ct = default);
 }

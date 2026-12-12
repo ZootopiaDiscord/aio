@@ -1,0 +1,16 @@
+@page "/mod/landing-page/other-rules"
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+
+<PageTitle>Other rules</PageTitle>
+<PageHeader BackHref="mod/landing-page">Other rules</PageHeader>
+
+<SectionEditor TForm="OtherRulesForm" TContent="OtherRulesContent" SectionName="other rules"
+               Select="c => c.OtherRules"
+               Save="(version, content) => Client.SaveOtherRulesAsync(new SaveOtherRulesRequest { Version = version, Content = content })">
+    <StringListEditor Items="context.Form.Items" ItemName="rule"
+                      ErrorsFor="@(i => context.Errors.For($"content.items[{i}]"))"
+                      OnChange="context.OnChange"/>
+</SectionEditor>
