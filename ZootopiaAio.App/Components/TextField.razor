@@ -1,10 +1,20 @@
 @* Labelled text input showing server errors. Bind with @bind-Value. *@
 <div class="flex flex-col gap-1">
     <label for="@_id" class="text-sm @(ShowLabel ? string.Empty : "sr-only")">@Label</label>
-    <textarea id="@_id" rows="1" value="@Value" @onchange="OnChangeAsync"
-              aria-invalid="@(Errors.Count > 0 ? "true" : null)"
-              aria-describedby="@(Errors.Count > 0 ? ErrorsId : null)"
-              class="@InputClass field-sizing-content resize-none"></textarea>
+    @if (Multiline)
+    {
+        <textarea id="@_id" rows="1" value="@Value" @onchange="OnChangeAsync"
+                  aria-invalid="@(Errors.Count > 0 ? "true" : null)"
+                  aria-describedby="@(Errors.Count > 0 ? ErrorsId : null)"
+                  class="@InputClass field-sizing-content resize-none"></textarea>
+    }
+    else
+    {
+        <input id="@_id" type="text" value="@Value" @onchange="OnChangeAsync"
+               aria-invalid="@(Errors.Count > 0 ? "true" : null)"
+               aria-describedby="@(Errors.Count > 0 ? ErrorsId : null)"
+               class="@InputClass"/>
+    }
     @if (Errors.Count > 0)
     {
         <ul id="@ErrorsId" class="text-sm text-red-600 dark:text-red-400">
@@ -29,6 +39,10 @@
 
     [Parameter]
     public bool ShowLabel { get; set; } = true;
+
+    /// <summary>Grow to fit and wrap long text. By default, the field is a single-line input.</summary>
+    [Parameter]
+    public bool Multiline { get; set; }
 
     [Parameter]
     [EditorRequired]

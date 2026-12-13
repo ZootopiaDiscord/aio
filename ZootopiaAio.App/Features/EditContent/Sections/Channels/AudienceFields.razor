@@ -1,0 +1,20 @@
+@* Checkboxes for the audience of a channel or category. The landing page hides marked entries until the visitor
+   ticks the matching filter. *@
+<fieldset class="flex flex-col gap-1">
+    <legend class="sr-only">Audience of @Label</legend>
+    <CheckboxField Label="Verified" @bind-Value="Audience.Verified"/>
+    <CheckboxField Label="NSFW" @bind-Value="Audience.Nsfw"/>
+</fieldset>
+
+@code {
+
+    [Parameter]
+    [EditorRequired]
+    public required AudienceForm Audience { get; set; }
+
+    /// <summary>What the audience belongs to, for screen readers, e.g. "channel 2".</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Label { get; set; }
+
+}

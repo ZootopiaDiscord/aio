@@ -13,19 +13,25 @@
                     <div class="flex-1 basis-56 min-w-0 flex flex-col gap-2">
                         @ItemTemplate(new ListEditorItem<TItem>(Items[index], index))
                     </div>
-                    <div class="flex shrink-0 gap-1 ml-auto">
-                        <button type="button" class="@ButtonClass" disabled="@(index is 0)"
-                                aria-label="@($"Move {ItemName} {number} up")"
-                                @onclick="() => MoveAsync(index, index - 1)">↑
-                        </button>
-                        <button type="button" class="@ButtonClass" disabled="@(index == Items.Count - 1)"
-                                aria-label="@($"Move {ItemName} {number} down")"
-                                @onclick="() => MoveAsync(index, index + 1)">↓
-                        </button>
-                        <button type="button" class="@ButtonClass"
-                                aria-label="@($"Remove {ItemName} {number}")"
-                                @onclick="() => RemoveAsync(index)">✕
-                        </button>
+                    <div class="flex shrink-0 flex-col gap-2 ml-auto">
+                        <div class="flex gap-1">
+                            <button type="button" class="@ButtonClass" disabled="@(index is 0)"
+                                    aria-label="@($"Move {ItemName} {number} up")"
+                                    @onclick="() => MoveAsync(index, index - 1)">↑
+                            </button>
+                            <button type="button" class="@ButtonClass" disabled="@(index == Items.Count - 1)"
+                                    aria-label="@($"Move {ItemName} {number} down")"
+                                    @onclick="() => MoveAsync(index, index + 1)">↓
+                            </button>
+                            <button type="button" class="@ButtonClass"
+                                    aria-label="@($"Remove {ItemName} {number}")"
+                                    @onclick="() => RemoveAsync(index)">✕
+                            </button>
+                        </div>
+                        @if (ItemControls is not null)
+                        {
+                            @ItemControls(new ListEditorItem<TItem>(Items[index], index))
+                        }
                     </div>
                     @if (ItemDetails is not null)
                     {
@@ -56,6 +62,10 @@
     [Parameter]
     [EditorRequired]
     public required RenderFragment<ListEditorItem<TItem>> ItemTemplate { get; set; }
+
+    /// <summary>Optional content below an entry's move and remove buttons, e.g. checkboxes.</summary>
+    [Parameter]
+    public RenderFragment<ListEditorItem<TItem>>? ItemControls { get; set; }
 
     /// <summary>Optional full-width content below an entry, e.g. a nested list.</summary>
     [Parameter]

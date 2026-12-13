@@ -54,8 +54,6 @@
 
 @code {
 
-    private const string MarkupHint = "Allowed markup: <channel>name</>, <command>/name</> and <u>text</u>.";
-
     /// <summary>Lower-case section name for messages, e.g. "other rules".</summary>
     [Parameter]
     [EditorRequired]
@@ -70,6 +68,10 @@
     [Parameter]
     [EditorRequired]
     public required Func<int, TContent, Task<SaveResult>> Save { get; set; }
+
+    /// <summary>Which markup the section's texts allow, shown above the fields. See <see cref="MarkupHints" />.</summary>
+    [Parameter]
+    public string MarkupHint { get; set; } = MarkupHints.Allowed;
 
     /// <summary>The section's fields.</summary>
     [Parameter]

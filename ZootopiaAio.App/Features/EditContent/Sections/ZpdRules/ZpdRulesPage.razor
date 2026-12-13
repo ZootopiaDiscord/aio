@@ -13,7 +13,7 @@
     <ListEditor TItem="RuleItemForm" Items="context.Form.Items" ItemName="rule" NewItem="() => new RuleItemForm()"
                 OnChange="context.OnChange">
         <ItemTemplate Context="item">
-            <TextField Label="@($"Rule {item.Index + 1}")" ShowLabel="false"
+            <TextField Label="@($"Rule {item.Index + 1}")" ShowLabel="false" Multiline="true"
                        @bind-Value="item.Item.Text"
                        Errors="@context.Errors.For($"content.items[{item.Index}].text")"/>
         </ItemTemplate>

@@ -21,6 +21,9 @@ internal sealed class ContentEditorClient(IContentEditorApi api)
     public Task<SaveResult> SaveZpdRulesAsync(SaveZpdRulesRequest request, CancellationToken ct = default) =>
         SaveAsync(api.SaveZpdRulesAsync(request, ct));
 
+    public Task<SaveResult> SaveChannelsAsync(SaveChannelsRequest request, CancellationToken ct = default) =>
+        SaveAsync(api.SaveChannelsAsync(request, ct));
+
     private static async Task<SaveResult> SaveAsync(Task<IApiResponse<SaveSectionResponse>> send)
     {
         using var response = await send;

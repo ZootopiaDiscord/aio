@@ -1,7 +1,7 @@
 @* Editable list of single-line texts. Mutates Items in place. *@
 <ListEditor TItem="string" Items="Items" ItemName="@ItemName" NewItem="() => string.Empty" OnChange="OnChange">
     <ItemTemplate>
-        <TextField Label="@($"{ItemName} {context.Index + 1}")" ShowLabel="false"
+        <TextField Label="@($"{ItemName} {context.Index + 1}")" ShowLabel="false" Multiline="true"
                    Value="@context.Item" ValueChanged="value => SetAsync(context.Index, value)"
                    Errors="@ErrorsFor(context.Index)"/>
     </ItemTemplate>

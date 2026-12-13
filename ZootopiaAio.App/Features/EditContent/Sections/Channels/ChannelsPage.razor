@@ -1,0 +1,60 @@
+@page "/mod/landing-page/channels"
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+
+<PageTitle>Channels</PageTitle>
+<PageHeader BackHref="mod/landing-page">Channels</PageHeader>
+
+<SectionEditor TForm="ChannelsForm" TContent="ChannelsContent" SectionName="channels" Select="c => c.Channels"
+               MarkupHint="@MarkupHints.PlainText"
+               Save="(version, content) => Client.SaveChannelsAsync(new SaveChannelsRequest { Version = version, Content = content })">
+    @{ var listErrors = context.Errors.For("content.categories"); }
+    @if (listErrors.Count > 0)
+    {
+        <ul class="text-sm text-red-600 dark:text-red-400">
+            @foreach (var error in listErrors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+    <ListEditor TItem="ChannelCategoryForm" Items="context.Form.Categories" ItemName="category"
+                NewItem="() => new ChannelCategoryForm()" OnChange="context.OnChange">
+        <ItemTemplate Context="category">
+            <TextField Label="@($"Category {category.Index + 1}")" ShowLabel="false" Multiline="true"
+                       @bind-Value="category.Item.Name"
+                       Errors="@context.Errors.For($"content.categories[{category.Index}].name")"/>
+        </ItemTemplate>
+        <ItemControls Context="category">
+            <AudienceFields Audience="category.Item.Audience" Label="@($"category {category.Index + 1}")"/>
+        </ItemControls>
+        <ItemDetails Context="category">
+            <fieldset class="flex flex-col gap-1">
+                <legend class="text-sm mb-1">Channels</legend>
+                <ListEditor TItem="ChannelForm" Items="category.Item.Channels" ItemName="channel"
+                            NewItem="() => new ChannelForm()" OnChange="context.OnChange">
+                    <ItemTemplate Context="channel">
+                        @{ var path = $"content.categories[{category.Index}].channels[{channel.Index}]"; }
+                        <div class="flex flex-wrap gap-2">
+                            <div class="flex-1 basis-40 min-w-0">
+                                <TextField Label="Name" @bind-Value="channel.Item.Name"
+                                           Errors="@context.Errors.For($"{path}.name")"/>
+                            </div>
+                            <div class="flex-1 basis-48 min-w-0">
+                                <TextField Label="Discord Channel ID" @bind-Value="channel.Item.Id"
+                                           Errors="@context.Errors.For($"{path}.id")"/>
+                            </div>
+                        </div>
+                        <TextField Label="Description" Multiline="true" @bind-Value="channel.Item.Description"
+                                   Errors="@context.Errors.For($"{path}.description")"/>
+                    </ItemTemplate>
+                    <ItemControls Context="channel">
+                        <AudienceFields Audience="channel.Item.Audience" Label="@($"channel {channel.Index + 1}")"/>
+                    </ItemControls>
+                </ListEditor>
+            </fieldset>
+        </ItemDetails>
+    </ListEditor>
+</SectionEditor>
