@@ -24,6 +24,9 @@ internal sealed class ContentEditorClient(IContentEditorApi api)
     public Task<SaveResult> SaveChannelsAsync(SaveChannelsRequest request, CancellationToken ct = default) =>
         SaveAsync(api.SaveChannelsAsync(request, ct));
 
+    public Task<SaveResult> SaveRolesAsync(SaveRolesRequest request, CancellationToken ct = default) =>
+        SaveAsync(api.SaveRolesAsync(request, ct));
+
     private static async Task<SaveResult> SaveAsync(Task<IApiResponse<SaveSectionResponse>> send)
     {
         using var response = await send;

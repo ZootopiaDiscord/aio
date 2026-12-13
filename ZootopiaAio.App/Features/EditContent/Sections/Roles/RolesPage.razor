@@ -1,0 +1,32 @@
+@page "/mod/landing-page/roles"
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+
+<PageTitle>Roles</PageTitle>
+<PageHeader BackHref="mod/landing-page">Roles</PageHeader>
+
+<SectionEditor TForm="RolesForm" TContent="RolesContent" SectionName="roles" Select="c => c.Roles"
+               MarkupHint="@MarkupHints.DescriptionsOnly"
+               Save="(version, content) => Client.SaveRolesAsync(new SaveRolesRequest { Version = version, Content = content })">
+    @{ var listErrors = context.Errors.For("content.items"); }
+    @if (listErrors.Count > 0)
+    {
+        <ul class="text-sm text-red-600 dark:text-red-400">
+            @foreach (var error in listErrors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+    <ListEditor TItem="RoleForm" Items="context.Form.Items" ItemName="role" NewItem="() => new RoleForm()"
+                OnChange="context.OnChange">
+        <ItemTemplate Context="role">
+            <TextField Label="Name" @bind-Value="role.Item.Name"
+                       Errors="@context.Errors.For($"content.items[{role.Index}].name")"/>
+            <TextField Label="Description" Multiline="true" @bind-Value="role.Item.Description"
+                       Errors="@context.Errors.For($"content.items[{role.Index}].description")"/>
+        </ItemTemplate>
+    </ListEditor>
+</SectionEditor>
