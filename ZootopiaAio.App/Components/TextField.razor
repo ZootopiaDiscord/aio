@@ -54,9 +54,10 @@
     [Parameter]
     public IReadOnlyList<string> Errors { get; set; } = [];
 
-    private string InputClass =>
-        "w-full px-3 py-2 rounded-lg bg-surface inset-ring focus-visible:outline-2 focus-visible:outline-zoot-dark " +
-        (Errors.Count > 0 ? "inset-ring-red-600 dark:inset-ring-red-400" : "inset-ring-current/20");
+    private string InputClass => $"""
+        w-full px-3 py-2 rounded-lg bg-surface inset-ring focus-visible:outline-2 focus-visible:outline-zoot-dark
+        {(Errors.Count > 0 ? "inset-ring-red-600 dark:inset-ring-red-400" : "inset-ring-current/20")}
+        """;
 
     private Task OnChangeAsync(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value as string ?? string.Empty);
 
