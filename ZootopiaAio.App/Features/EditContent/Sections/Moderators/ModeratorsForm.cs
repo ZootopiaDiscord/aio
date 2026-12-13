@@ -23,7 +23,7 @@ internal sealed class ModeratorForm
 
     public string DiscordId { get; set; } = string.Empty;
 
-    /// <summary>Carried over unchanged until the editor can upload images.</summary>
+    /// <summary>Key of the uploaded avatar, set by the <see cref="Components.ImagePicker" />.</summary>
     public string? AvatarKey { get; set; }
 
     public static ModeratorForm From(Moderator moderator) => new()

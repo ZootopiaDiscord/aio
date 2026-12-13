@@ -1,6 +1,7 @@
 using System.Net;
 using Refit;
 using ZootopiaAio.Web.Contracts.EditContent;
+using ZootopiaAio.Web.Contracts.Images;
 
 namespace ZootopiaAio.App.Features.EditContent;
 
@@ -35,6 +36,25 @@ internal sealed class ContentEditorClient(IContentEditorApi api)
 
     public Task<SaveResult> SaveModeratorsAsync(SaveModeratorsRequest request, CancellationToken ct = default) =>
         SaveAsync(api.SaveModeratorsAsync(request, ct));
+
+    /// <summary>Upload an image of <paramref name="kind" />. It is used once the section referring to it is saved.</summary>
+    public async Task<UploadResult> UploadImageAsync(ImageKind kind, Stream content, string fileName, string contentType,
+        CancellationToken ct = default)
+    {
+        using var response = await api.UploadImageAsync(kind.ToString(), new StreamPart(content, fileName, contentType), ct);
+
+        if (response is { IsSuccessful: true, Content: { } image })
+        {
+            return new UploadSucceeded(image);
+        }
+
+        if (response.StatusCode is HttpStatusCode.BadRequest)
+        {
+            return new UploadInvalid([.. (await ReadErrorsAsync(response)).Select(e => e.Reason)]);
+        }
+
+        throw (Exception?)response.Error ?? new InvalidOperationException("The server answered with no content.");
+    }
 
     private static async Task<SaveResult> SaveAsync(Task<IApiResponse<SaveSectionResponse>> send)
     {

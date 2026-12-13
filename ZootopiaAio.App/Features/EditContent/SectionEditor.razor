@@ -18,7 +18,7 @@
         <form @onsubmit="SaveAsync" class="flex flex-col gap-4">
             <p class="text-sm opacity-70">@MarkupHint</p>
 
-            @ChildContent(new SectionEditorContext<TForm>(_form, _errors, EventCallback.Factory.Create(this, ClearErrors)))
+            @ChildContent(new SectionEditorContext<TForm>(_form, _errors, EventCallback.Factory.Create(this, ClearErrors), _imageUrls))
 
             <div role="alert" class="text-red-600 dark:text-red-400">
                 @if (_failure is not null)
@@ -82,6 +82,9 @@
 
     private int _version;
 
+    /// <summary>Preview URLs of the loaded images. The image picker adds the ones it uploads.</summary>
+    private Dictionary<string, string> _imageUrls = [];
+
     /// <summary>Last loaded or saved content, to detect unsaved changes.</summary>
     private string _savedJson = string.Empty;
 
@@ -104,6 +107,7 @@
             var section = Select(await Client.GetAsync());
             _form = TForm.From(section.Content);
             _version = section.Version;
+            _imageUrls = new Dictionary<string, string>(section.ImageUrls);
             _savedJson = Serialize(section.Content);
         }
         catch (Refit.ApiExceptionBase)

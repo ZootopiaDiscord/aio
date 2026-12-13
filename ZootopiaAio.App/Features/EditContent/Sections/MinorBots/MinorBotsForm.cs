@@ -21,7 +21,7 @@ internal sealed class MinorBotForm
 {
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Carried over unchanged until the editor can upload images.</summary>
+    /// <summary>Key of the uploaded image, set by the <see cref="Components.ImagePicker" />.</summary>
     public string? ImageKey { get; set; }
 
     public string Description { get; set; } = string.Empty;

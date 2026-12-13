@@ -1,5 +1,6 @@
 using Refit;
 using ZootopiaAio.Web.Contracts.EditContent;
+using ZootopiaAio.Web.Contracts.Images;
 
 namespace ZootopiaAio.App.Features.EditContent;
 
@@ -52,4 +53,10 @@ internal interface IContentEditorApi
     [Put($"{EditContentApi.ContentPath}/{EditContentApi.ModeratorsPath}")]
     Task<IApiResponse<SaveSectionResponse>> SaveModeratorsAsync([Body] SaveModeratorsRequest request,
         CancellationToken ct = default);
+
+    /// <summary>Upload an image. The answer holds its key and preview URL.</summary>
+    [Multipart]
+    [Post($"{EditContentApi.ContentPath}/{ImagesApi.ImagesPath}")]
+    Task<IApiResponse<UploadImageResponse>> UploadImageAsync([AliasAs(ImagesApi.KindField)] string kind,
+        [AliasAs(ImagesApi.FileField)] StreamPart file, CancellationToken ct = default);
 }

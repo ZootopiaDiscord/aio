@@ -1,6 +1,7 @@
 @page "/mod/landing-page/minor-bots"
 @using Microsoft.AspNetCore.Authorization
 @using ZootopiaAio.Web.Contracts.EditContent
+@using ZootopiaAio.Web.Contracts.Images
 @attribute [Authorize(Policy = ZootPolicies.Mod)]
 @inject ContentEditorClient Client
 
@@ -24,7 +25,10 @@
                 OnChange="context.OnChange">
         <ItemTemplate Context="bot">
             @{ var path = $"content.items[{bot.Index}]"; }
-            <TextField Label="Name" @bind-Value="bot.Item.Name" Errors="@context.Errors.For($"{path}.name")"/>
+            <ImagePicker Label="image" Kind="ImageKind.BotAvatar" @bind-Key="bot.Item.ImageKey"
+                         ImageUrls="context.ImageUrls" Errors="@context.Errors.For($"{path}.imageKey")">
+                <TextField Label="Name" @bind-Value="bot.Item.Name" Errors="@context.Errors.For($"{path}.name")"/>
+            </ImagePicker>
             <TextField Label="Description" Multiline="true" @bind-Value="bot.Item.Description"
                        Errors="@context.Errors.For($"{path}.description")"/>
         </ItemTemplate>

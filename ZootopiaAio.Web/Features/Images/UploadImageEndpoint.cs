@@ -5,9 +5,9 @@ using ZootopiaAio.Web.Features.EditContent;
 namespace ZootopiaAio.Web.Features.Images;
 
 /// <summary>
-/// Upload an image to the bucket and answer with its key.
+/// Upload an image to the bucket and answer with its key and public URL.
 /// </summary>
-public sealed class UploadImageEndpoint(B2Storage storage) : Endpoint<UploadImageRequest, UploadImageResponse>
+public sealed class UploadImageEndpoint(B2Storage storage, SiteOptions options) : Endpoint<UploadImageRequest, UploadImageResponse>
 {
     public override void Configure()
     {
@@ -28,7 +28,7 @@ public sealed class UploadImageEndpoint(B2Storage storage) : Endpoint<UploadImag
         await using var content = file.OpenReadStream();
         await storage.UploadAsync(key, content, format.ContentType, ct);
 
-        await Send.OkAsync(new UploadImageResponse { Key = key }, ct);
+        await Send.OkAsync(new UploadImageResponse { Key = key, Url = options.ImageUrl(key) }, ct);
     }
 
     // The section validators only accept keys in these folders.

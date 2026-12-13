@@ -9,6 +9,7 @@ using ZootopiaAio.App;
 using ZootopiaAio.App.Authentication;
 using ZootopiaAio.App.Features.EditContent;
 using ZootopiaAio.Web.Contracts.EditContent;
+using ZootopiaAio.Web.Contracts.Images;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -28,6 +29,7 @@ var refitSettings = new RefitSettings(new SystemTextJsonContentSerializer(new Js
 {
     TypeInfoResolver = JsonTypeInfoResolver.Combine(
         EditContentJsonContext.Default,
+        ImagesJsonContext.Default,
         ProblemDetailsJsonContext.Default)
 }));
 

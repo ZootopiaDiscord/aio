@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace ZootopiaAio.Web.Contracts.EditContent;
 
 /// <summary>
@@ -16,9 +18,15 @@ public sealed record EditableContent
     public required VersionedContent<ModeratorsContent> Moderators { get; init; }
 }
 
-/// <summary>A section's content and the version it was read at.</summary>
+/// <summary>A section's content, the version it was read at, and preview URLs for its images.</summary>
 public sealed record VersionedContent<TContent>
 {
     public required int Version { get; init; }
     public required TContent Content { get; init; }
+
+    /// <summary>
+    /// Public URL of every image key in <see cref="Content" />. Empty for sections without images. Kept out of the
+    /// content itself, which is the audit snapshot and stores keys only.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> ImageUrls { get; init; } = ReadOnlyDictionary<string, string>.Empty;
 }

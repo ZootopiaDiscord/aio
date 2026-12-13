@@ -32,7 +32,7 @@ public sealed class SiteContentCache(SiteOptions options)
 
         try
         {
-            _current = await LoadAsync(db, options.ImagesBaseUrl, ct);
+            _current = await LoadAsync(db, options, ct);
         }
         finally
         {
@@ -40,7 +40,7 @@ public sealed class SiteContentCache(SiteOptions options)
         }
     }
 
-    private static async Task<SiteContent> LoadAsync(SiteContentDbContext db, string imagesBaseUrl, CancellationToken ct)
+    private static async Task<SiteContent> LoadAsync(SiteContentDbContext db, SiteOptions options, CancellationToken ct)
     {
         var rules = await db.Rules.AsNoTracking().OrderBy(r => r.Position).ToListAsync(ct);
 
@@ -109,6 +109,6 @@ public sealed class SiteContentCache(SiteOptions options)
                 .ToList()
         };
 
-        string? UrlOf(string? key) => key is null ? null : $"{imagesBaseUrl}/{key}";
+        string? UrlOf(string? key) => key is null ? null : options.ImageUrl(key);
     }
 }

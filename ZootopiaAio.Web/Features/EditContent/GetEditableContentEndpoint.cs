@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Data;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +14,9 @@ namespace ZootopiaAio.Web.Features.EditContent;
 
 /// <summary>
 /// Serve every section's content together with its current version, which the App's editors send back
-/// when they save a section.
+/// when they save a section, and preview URLs for the sections' images.
 /// </summary>
-public sealed class GetEditableContentEndpoint(SiteContentDbContext db) : EndpointWithoutRequest<EditableContent>
+public sealed class GetEditableContentEndpoint(SiteContentDbContext db, SiteOptions options) : EndpointWithoutRequest<EditableContent>
 {
     public override void Configure()
     {
@@ -103,25 +104,35 @@ public sealed class GetEditableContentEndpoint(SiteContentDbContext db) : Endpoi
                         Description = b.Description
                     })
                     .ToList()
-            }),
+            }, UrlsOf(bots.Select(b => b.ImageKey))),
             MinorBots = Versioned(ContentSection.MinorBots, new MinorBotsContent
             {
                 Items = minorBots
                     .Select(b => new MinorBot { Name = b.Name, ImageKey = b.ImageKey, Description = b.Description })
                     .ToList()
-            }),
+            }, UrlsOf(minorBots.Select(b => b.ImageKey))),
             Moderators = Versioned(ContentSection.Moderators, new ModeratorsContent
             {
                 Items = moderators
                     .Select(m => new Moderator { Name = m.Name, DiscordId = m.DiscordId, AvatarKey = m.AvatarKey })
                     .ToList()
-            })
+            }, UrlsOf(moderators.Select(m => m.AvatarKey)))
         };
 
         await Send.OkAsync(content, ct);
 
         // Every section has a version row from the first migration on, so the lookup cannot miss.
-        VersionedContent<TContent> Versioned<TContent>(ContentSection section, TContent sectionContent) =>
-            new() { Version = versions[section], Content = sectionContent };
+        VersionedContent<TContent> Versioned<TContent>(
+            ContentSection section, TContent sectionContent, IReadOnlyDictionary<string, string>? imageUrls = null) =>
+            new()
+            {
+                Version = versions[section],
+                Content = sectionContent,
+                ImageUrls = imageUrls ?? ReadOnlyDictionary<string, string>.Empty
+            };
+
+        // Two entries may share an image, so each key is listed once.
+        Dictionary<string, string> UrlsOf(IEnumerable<string?> keys) =>
+            keys.OfType<string>().Distinct().ToDictionary(key => key, options.ImageUrl);
     }
 }

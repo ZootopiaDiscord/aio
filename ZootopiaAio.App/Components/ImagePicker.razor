@@ -1,0 +1,137 @@
+@using ZootopiaAio.App.Features.EditContent
+@using ZootopiaAio.Web.Contracts.Images
+@inject ContentEditorClient Client
+@* Image in front of the entry's fields (ChildContent). Clicking it uploads a new one. Bind with @bind-Key.
+   An image can be replaced, not removed. *@
+
+<div class="flex flex-col gap-1">
+    <div class="flex items-start gap-2">
+        @* size-16 is a field's label (20 px), gap (4 px) and input (40 px), so the image spans both. *@
+        <label class="group relative size-16 shrink-0 overflow-hidden rounded-lg cursor-pointer
+                      bg-black/5 dark:bg-black/25 has-disabled:cursor-default
+                      has-focus-visible:outline-2 has-focus-visible:outline-zoot-dark
+                      @(AllErrors.Count > 0 ? "ring-2 ring-red-600 dark:ring-red-400" : string.Empty)">
+            @if (PreviewUrl is { } url)
+            {
+                <img src="@url" alt="" class="size-full object-cover"/>
+            }
+            <span aria-hidden="true"
+                  class="absolute inset-0 flex items-center justify-center @OverlayClass">
+                <SvgIcon Name="upload_24dp_1F1F1F_FILL0_wght400_GRAD0_opsz24"
+                         class="@IconClass"/>
+            </span>
+            <span class="sr-only">@(Key is null ? "Upload" : "Replace") @Label</span>
+            <InputFile OnChange="UploadAsync" accept="image/png,image/jpeg,image/webp" disabled="@_uploading"
+                       class="sr-only"/>
+        </label>
+        <div class="flex-1 min-w-0">
+            @ChildContent
+        </div>
+    </div>
+    <span role="status" class="sr-only">@(_uploading ? $"Uploading the {Label}…" : string.Empty)</span>
+    @if (AllErrors.Count > 0)
+    {
+        <ul role="alert" class="text-sm text-red-600 dark:text-red-400">
+            @foreach (var error in AllErrors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+
+    private const long MaxMegabytes = ImagesApi.MaxImageBytes / 1024 / 1024;
+
+    private IReadOnlyList<string> _uploadErrors = [];
+    private bool _uploading;
+
+    /// <summary>Lower-case name of the image for screen readers and messages, e.g. "image" or "avatar".</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Label { get; set; }
+
+    /// <summary>What the image is for. Decides the folder it is stored in.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required ImageKind Kind { get; set; }
+
+    [Parameter]
+    public string? Key { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> KeyChanged { get; set; }
+
+    /// <summary>Preview URL per image key, from <see cref="SectionEditorContext{TForm}.ImageUrls" />. Uploads add to it.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required Dictionary<string, string> ImageUrls { get; set; }
+
+    /// <summary>Server errors for the key from the last save.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Errors { get; set; } = [];
+
+    /// <summary>The fields shown next to the image, e.g. the name.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    private string? PreviewUrl => Key is null ? null : ImageUrls.GetValueOrDefault(Key);
+
+    private string IconClass => PreviewUrl is null ? "size-6 bg-current opacity-60" : "size-6 bg-white";
+
+    private IReadOnlyList<string> AllErrors => [.. _uploadErrors, .. Errors];
+
+    /// <summary>
+    /// Without an image, the icon always shows. Over an image, it shows on hover and focus, and while uploading,
+    /// with the image darkened behind it.
+    /// </summary>
+    private string OverlayClass => (PreviewUrl, _uploading) switch
+    {
+        (_, true) => "backdrop-brightness-50 animate-pulse",
+        (null, false) => string.Empty,
+        _ => """
+             opacity-0 transition-opacity backdrop-brightness-50
+             group-hover:opacity-100 group-has-focus-visible:opacity-100
+             """
+    };
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        _uploadErrors = [];
+
+        if (e.File.Size > ImagesApi.MaxImageBytes)
+        {
+            _uploadErrors = [$"The {Label} must be at most {MaxMegabytes} MB."];
+            return;
+        }
+
+        _uploading = true;
+
+        try
+        {
+            await using var content = e.File.OpenReadStream(ImagesApi.MaxImageBytes);
+
+            switch (await Client.UploadImageAsync(Kind, content, e.File.Name, e.File.ContentType))
+            {
+                case UploadSucceeded(var image):
+                    ImageUrls[image.Key] = image.Url;
+                    await KeyChanged.InvokeAsync(image.Key);
+                    break;
+                case UploadInvalid(var errors):
+                    _uploadErrors = errors;
+                    break;
+            }
+        }
+        catch (Refit.ApiExceptionBase)
+        {
+            _uploadErrors = [$"Uploading the {Label} failed. Check your connection and try again."];
+        }
+        finally
+        {
+            _uploading = false;
+        }
+    }
+
+}
