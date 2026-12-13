@@ -5,7 +5,7 @@
     {
         @* Same starting height as a single-line input; the lines icon marks it as multiline. *@
         <div class="relative">
-            <textarea id="@_id" rows="1" value="@Value" @onchange="OnChangeAsync"
+            <textarea id="@_id" rows="1" value="@Value" @oninput="OnInputAsync"
                       aria-invalid="@(Errors.Count > 0 ? "true" : null)"
                       aria-describedby="@(Errors.Count > 0 ? ErrorsId : null)"
                       class="@InputClass pr-9 field-sizing-content resize-none"></textarea>
@@ -15,7 +15,7 @@
     }
     else
     {
-        <input id="@_id" type="text" value="@Value" @onchange="OnChangeAsync"
+        <input id="@_id" type="text" value="@Value" @oninput="OnInputAsync"
                aria-invalid="@(Errors.Count > 0 ? "true" : null)"
                aria-describedby="@(Errors.Count > 0 ? ErrorsId : null)"
                class="@InputClass"/>
@@ -64,7 +64,7 @@
         {(Errors.Count > 0 ? "inset-ring-red-600 dark:inset-ring-red-400" : "inset-ring-current/20")}
         """;
 
-    private Task OnChangeAsync(ChangeEventArgs e)
+    private Task OnInputAsync(ChangeEventArgs e)
     {
         return ValueChanged.InvokeAsync(e.Value as string ?? string.Empty);
     }

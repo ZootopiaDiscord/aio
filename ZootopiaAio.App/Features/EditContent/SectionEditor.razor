@@ -9,7 +9,8 @@
 
 <NavigationLock ConfirmExternalNavigation="IsDirty" OnBeforeInternalNavigation="ConfirmLeaveAsync"/>
 
-<div class="mx-(--gutter) flex flex-col gap-4">
+@* While the save bar is shown, the padding keeps it from covering the last fields. *@
+<div class="mx-(--gutter) flex flex-col gap-4 @(IsDirty ? "pb-16" : string.Empty)">
     @if (_form is null)
     {
         <p role="status">@(_failure ?? "Loading…")</p>
@@ -45,10 +46,9 @@
                 }
             </div>
 
-            <div class="flex items-center gap-3">
-                <ZootButton type="submit" disabled="@_saving">Save</ZootButton>
-                <span role="status">@(_saved && !IsDirty ? "Saved." : string.Empty)</span>
-            </div>
+            <span role="status" class="sr-only">@(_saved && !IsDirty ? "Saved." : string.Empty)</span>
+
+            <SaveBar Visible="IsDirty" Saving="_saving"/>
         </form>
     }
 </div>
@@ -130,7 +130,8 @@
 
     private async Task SaveAsync()
     {
-        if (_form is null || _saving)
+        // Enter in a text field submits the form even while the save bar is hidden.
+        if (_form is null || _saving || !IsDirty)
         {
             return;
         }
