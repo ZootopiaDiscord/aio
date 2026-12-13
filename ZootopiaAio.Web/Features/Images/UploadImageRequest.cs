@@ -7,7 +7,7 @@ namespace ZootopiaAio.Web.Features.Images;
 /// <summary>
 /// Multipart form of an image upload. Nullable, so a missing field gets a 400 instead of a default value.
 /// </summary>
-public sealed class UploadImageRequest
+public sealed record UploadImageRequest
 {
     [BindFrom(ImagesApi.KindField)]
     public ImageKind? Kind { get; init; }
