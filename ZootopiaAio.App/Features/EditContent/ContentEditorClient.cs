@@ -30,6 +30,9 @@ internal sealed class ContentEditorClient(IContentEditorApi api)
     public Task<SaveResult> SaveBotsAsync(SaveBotsRequest request, CancellationToken ct = default) =>
         SaveAsync(api.SaveBotsAsync(request, ct));
 
+    public Task<SaveResult> SaveMinorBotsAsync(SaveMinorBotsRequest request, CancellationToken ct = default) =>
+        SaveAsync(api.SaveMinorBotsAsync(request, ct));
+
     private static async Task<SaveResult> SaveAsync(Task<IApiResponse<SaveSectionResponse>> send)
     {
         using var response = await send;
