@@ -8,7 +8,9 @@ using Refit;
 using ZootopiaAio.App;
 using ZootopiaAio.App.Authentication;
 using ZootopiaAio.App.Features.EditContent;
+using ZootopiaAio.App.Features.History;
 using ZootopiaAio.Web.Contracts.EditContent;
+using ZootopiaAio.Web.Contracts.History;
 using ZootopiaAio.Web.Contracts.Images;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -29,12 +31,14 @@ var refitSettings = new RefitSettings(new SystemTextJsonContentSerializer(new Js
 {
     TypeInfoResolver = JsonTypeInfoResolver.Combine(
         EditContentJsonContext.Default,
+        HistoryJsonContext.Default,
         ImagesJsonContext.Default,
         ProblemDetailsJsonContext.Default)
 }));
 
 builder.Services.AddScoped(sp => RestService.ForGenerated<IContentEditorApi>(sp.GetRequiredService<HttpClient>(), refitSettings));
 builder.Services.AddScoped<ContentEditorClient>();
+builder.Services.AddScoped(sp => RestService.ForGenerated<IHistoryApi>(sp.GetRequiredService<HttpClient>(), refitSettings));
 
 builder.Services.AddAuthorizationCore(x => x.AddZootPolicies());
 builder.Services.AddScoped<AuthenticationStateProvider, BffAuthenticationStateProvider>();

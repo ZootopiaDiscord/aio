@@ -1,0 +1,25 @@
+@* Link to another page of a list. When disabled it stays in place, dimmed and out of the tab order. It stays focusable
+   by script, so a mod who reaches the last page keeps focus on it instead of losing it to the page. *@
+<a href="@(Enabled ? Href : null)" role="@(Enabled ? null : "link")" aria-disabled="@(Enabled ? null : "true")"
+   tabindex="@(Enabled ? null : "-1")"
+   class="px-3 py-1 rounded-lg bg-black/5 dark:bg-black/25
+          @(Enabled
+              ? "hover:bg-black/10 active:bg-black/15 dark:hover:bg-black/35 focus-visible:outline-2 focus-visible:outline-zoot-dark"
+              : "opacity-40")">
+    @ChildContent
+</a>
+
+@code {
+
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required string Href { get; set; }
+
+    [Parameter]
+    public bool Enabled { get; set; }
+
+}

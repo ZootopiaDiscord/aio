@@ -1,0 +1,49 @@
+@* Labelled dropdown, styled like a NavList row. Pass the <option> elements as child content. *@
+<div class="flex flex-col gap-1">
+    <label for="@_id" class="text-sm @(ShowLabel ? string.Empty : "sr-only")">@Label</label>
+    <div class="relative">
+        @* Native select styling ignores most classes, so it is turned off. *@
+        <select id="@_id" value="@Value" @onchange="OnChangeAsync"
+                class="w-full appearance-none pl-4 pr-10 py-3 rounded-lg cursor-pointer
+                       bg-black/5 hover:bg-black/10 active:bg-black/15
+                       dark:bg-black/25 dark:hover:bg-black/35 dark:active:bg-black/45
+                       focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zoot-dark">
+            @ChildContent
+        </select>
+        @* Decorative chevron: the back arrow, turned to point down. *@
+        <SvgIcon Name="arrow_back_ios_new_24dp_1F1F1F_FILL0_wght400_GRAD0_opsz24" aria-hidden="true"
+                 class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-4 -rotate-90 bg-current/50"/>
+    </div>
+</div>
+
+@code {
+
+    private readonly string _id = $"field-{Guid.NewGuid():N}";
+
+    /// <summary>Read by screen readers even when <see cref="ShowLabel" /> is false.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Label { get; set; }
+
+    [Parameter]
+    public bool ShowLabel { get; set; } = true;
+
+    /// <summary>The selected option's value.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>The option elements.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    private Task OnChangeAsync(ChangeEventArgs e)
+    {
+        return ValueChanged.InvokeAsync(e.Value as string ?? string.Empty);
+    }
+
+}
