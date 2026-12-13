@@ -1,0 +1,38 @@
+@page "/mod/landing-page/moderators"
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+
+<PageTitle>Moderators</PageTitle>
+<PageHeader BackHref="mod/landing-page">Moderators</PageHeader>
+
+<SectionEditor TForm="ModeratorsForm" TContent="ModeratorsContent" SectionName="moderators" Select="c => c.Moderators"
+               MarkupHint="@MarkupHints.PlainText"
+               Save="(version, content) => Client.SaveModeratorsAsync(new SaveModeratorsRequest { Version = version, Content = content })">
+    @{ var listErrors = context.Errors.For("content.items"); }
+    @if (listErrors.Count > 0)
+    {
+        <ul class="text-sm text-red-600 dark:text-red-400">
+            @foreach (var error in listErrors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+    <ListEditor TItem="ModeratorForm" Items="context.Form.Items" ItemName="moderator" NewItem="() => new ModeratorForm()"
+                OnChange="context.OnChange">
+        <ItemTemplate Context="moderator">
+            @{ var path = $"content.items[{moderator.Index}]"; }
+            <div class="flex flex-wrap gap-2">
+                <div class="flex-1 basis-40 min-w-0">
+                    <TextField Label="Name" @bind-Value="moderator.Item.Name" Errors="@context.Errors.For($"{path}.name")"/>
+                </div>
+                <div class="flex-1 basis-48 min-w-0">
+                    <TextField Label="Discord User ID" @bind-Value="moderator.Item.DiscordId"
+                               Errors="@context.Errors.For($"{path}.discordId")"/>
+                </div>
+            </div>
+        </ItemTemplate>
+    </ListEditor>
+</SectionEditor>

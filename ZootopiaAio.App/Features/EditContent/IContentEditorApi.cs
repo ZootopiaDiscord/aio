@@ -47,4 +47,9 @@ internal interface IContentEditorApi
     [Put($"{EditContentApi.ContentPath}/{EditContentApi.MinorBotsPath}")]
     Task<IApiResponse<SaveSectionResponse>> SaveMinorBotsAsync([Body] SaveMinorBotsRequest request,
         CancellationToken ct = default);
+
+    /// <summary>Save the Moderators section.</summary>
+    [Put($"{EditContentApi.ContentPath}/{EditContentApi.ModeratorsPath}")]
+    Task<IApiResponse<SaveSectionResponse>> SaveModeratorsAsync([Body] SaveModeratorsRequest request,
+        CancellationToken ct = default);
 }
