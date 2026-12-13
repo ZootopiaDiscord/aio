@@ -11,8 +11,8 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.MinorBots;
 /// </summary>
 public sealed class SaveMinorBotsValidator : Validator<SaveMinorBotsRequest>
 {
-    /// <summary>Folder of the image store that bot images are uploaded to.</summary>
-    private const string ImageFolder = "bots";
+    /// <summary>Folder of the image store that bot avatars are uploaded to.</summary>
+    private const string ImageFolder = "bot-avatars";
 
     public SaveMinorBotsValidator()
     {

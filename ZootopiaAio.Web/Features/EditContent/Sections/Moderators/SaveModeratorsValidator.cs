@@ -11,8 +11,8 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.Moderators;
 /// </summary>
 public sealed class SaveModeratorsValidator : Validator<SaveModeratorsRequest>
 {
-    /// <summary>Folder of the image store that avatars are uploaded to.</summary>
-    private const string AvatarFolder = "avatars";
+    /// <summary>Folder of the image store that mod avatars are uploaded to.</summary>
+    private const string AvatarFolder = "mod-avatars";
 
     public SaveModeratorsValidator()
     {

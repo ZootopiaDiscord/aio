@@ -14,6 +14,7 @@ using ZootopiaAio.Web.Features.EditContent.Sections.OtherRules;
 using ZootopiaAio.Web.Features.EditContent.Sections.Roles;
 using ZootopiaAio.Web.Features.EditContent.Sections.Rules;
 using ZootopiaAio.Web.Features.EditContent.Sections.ZpdRules;
+using ZootopiaAio.Web.Features.Images;
 using ZootopiaAio.Web.Features.Landing;
 
 namespace ZootopiaAio.Web;
@@ -23,7 +24,7 @@ public static class DependencyInjection
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Register the site content, the database and the options the components resolve. Razor component
+        /// Register the site content, the database, the image storage and the options the components resolve. Razor component
         /// services and FastEndpoints are set up by the host.
         /// </summary>
         public void AddWebServices(IConfiguration configuration)
@@ -31,10 +32,15 @@ public static class DependencyInjection
             var inviteUrl = configuration.GetRequiredSection(EnvironmentVariables.InviteUrl).Value!;
             var serverId = configuration.GetRequiredSection(EnvironmentVariables.ServerId).Value!;
             var postgresConnection = configuration.GetRequiredSection(EnvironmentVariables.PostgresConnection).Value!;
+            var s3Endpoint = configuration.GetRequiredSection(EnvironmentVariables.S3Endpoint).Value!;
+            var s3Bucket = configuration.GetRequiredSection(EnvironmentVariables.S3Bucket).Value!;
+            var s3KeyId = configuration.GetRequiredSection(EnvironmentVariables.S3KeyId).Value!;
+            var s3ApplicationKey = configuration.GetRequiredSection(EnvironmentVariables.S3ApplicationKey).Value!;
 
             services.AddSingleton(new SiteOptions(inviteUrl, serverId));
             services.AddSingleton<SiteContentCache>();
             services.AddDbContext<SiteContentDbContext>(options => options.UseSiteContentDatabase(postgresConnection));
+            services.AddSingleton(B2Storage.Create(s3Endpoint, s3Bucket, s3KeyId, s3ApplicationKey));
 
             services.AddScoped<ISectionStore<RulesContent>, RulesStore>();
             services.AddScoped<ISectionStore<OtherRulesContent>, OtherRulesStore>();

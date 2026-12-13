@@ -37,7 +37,13 @@ public sealed class WebHostFixture : IAsyncLifetime
         {
             ["INVITE_URL"] = "https://discord.gg/test",
             ["DISCORD_SERVER_ID"] = "1",
-            ["POSTGRES_CONNECTION"] = _postgres.GetConnectionString()
+            ["POSTGRES_CONNECTION"] = _postgres.GetConnectionString(),
+
+            // Never reached: no test uploads an image.
+            ["S3_ENDPOINT"] = "https://s3.invalid",
+            ["S3_BUCKET"] = "test",
+            ["S3_KEY_ID"] = "test",
+            ["S3_APPLICATION_KEY"] = "test"
         });
 
         builder.Services.AddWebServices(builder.Configuration);

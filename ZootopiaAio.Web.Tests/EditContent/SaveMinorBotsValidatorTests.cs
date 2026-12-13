@@ -10,7 +10,7 @@ public sealed class SaveMinorBotsValidatorTests
 
     [Theory]
     [InlineData(null)]
-    [InlineData("bots/3f2504e0-4f89-11d3-9a0c-0305e82c3301.webp")]
+    [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.webp")]
     public void Validate_ValidBot_IsValid(string? imageKey)
     {
         var result = _validator.Validate(Request(Bot() with { ImageKey = imageKey }));
@@ -19,8 +19,8 @@ public sealed class SaveMinorBotsValidatorTests
     }
 
     [Theory]
-    [InlineData("bots/disboard.jpg")]
-    [InlineData("avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
+    [InlineData("bot-avatars/disboard.jpg")]
+    [InlineData("mod-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
     public void Validate_InvalidImageKey_IsInvalid(string imageKey)
     {
         var result = _validator.Validate(Request(Bot() with { ImageKey = imageKey }));

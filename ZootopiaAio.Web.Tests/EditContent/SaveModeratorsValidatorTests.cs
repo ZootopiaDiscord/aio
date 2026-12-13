@@ -10,7 +10,7 @@ public sealed class SaveModeratorsValidatorTests
 
     [Theory]
     [InlineData(null)]
-    [InlineData("avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
+    [InlineData("mod-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
     public void Validate_ValidModerator_IsValid(string? avatarKey)
     {
         var result = _validator.Validate(Request(Moderator() with { AvatarKey = avatarKey }));
@@ -19,8 +19,8 @@ public sealed class SaveModeratorsValidatorTests
     }
 
     [Theory]
-    [InlineData("avatars/129352231664222208.jpg")]
-    [InlineData("bots/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
+    [InlineData("mod-avatars/129352231664222208.jpg")]
+    [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
     public void Validate_InvalidAvatarKey_IsInvalid(string avatarKey)
     {
         var result = _validator.Validate(Request(Moderator() with { AvatarKey = avatarKey }));

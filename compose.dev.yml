@@ -3,6 +3,7 @@
     image: ghcr.io/zootopiadiscord/aio:main
     environment:
       KEYCLOAK_CLIENT_ID: aio-dev
+      S3_BUCKET: zoot-aio-dev
     volumes:
       - /opt/certificates/zoot-aio:/run/secrets/certificates:ro
     networks:
