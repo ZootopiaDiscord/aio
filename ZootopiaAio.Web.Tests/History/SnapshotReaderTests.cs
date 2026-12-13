@@ -48,6 +48,39 @@ public sealed class SnapshotReaderTests
         Assert.Contains(nameof(ZpdRulesContent), exception.Message);
     }
 
+    [Fact]
+    public void ReadJson_CurrentVersion_ReturnsContentInCurrentShape()
+    {
+        var json = SnapshotReader.ReadJson(Entry(ContentSection.Rules, RulesContent.SchemaVersion));
+
+        Assert.Equal("""{"items":[{"text":"Be kind","subItems":["Always"]}]}""", json.GetRawText());
+    }
+
+    [Fact]
+    public void ReadJson_NewerVersion_Throws()
+    {
+        var entry = Entry(ContentSection.Rules, RulesContent.SchemaVersion + 1);
+
+        Assert.Throws<InvalidOperationException>(() => SnapshotReader.ReadJson(entry));
+    }
+
+    [Theory]
+    [InlineData(ContentSection.Rules, """{"items":[]}""")]
+    [InlineData(ContentSection.Channels, """{"categories":[]}""")]
+    public void EmptyJson_ReturnsSectionWithoutEntries(ContentSection section, string expected)
+    {
+        Assert.Equal(expected, SnapshotReader.EmptyJson(section).GetRawText());
+    }
+
+    [Fact]
+    public void EmptyJson_EverySection_Succeeds()
+    {
+        foreach (var section in Enum.GetValues<ContentSection>())
+        {
+            SnapshotReader.EmptyJson(section);
+        }
+    }
+
     private static ContentChange Entry(ContentSection section, int schemaVersion)
     {
         return new ContentChange

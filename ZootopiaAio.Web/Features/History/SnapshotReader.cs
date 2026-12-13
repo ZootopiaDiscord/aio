@@ -32,6 +32,43 @@ public static class SnapshotReader
                ?? throw new InvalidOperationException($"Audit entry {entry.Id} has no content.");
     }
 
+    /// <summary>
+    /// Read an entry's content as JSON in its section's current shape, for the App's diff.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The version cannot be upgraded.</exception>
+    public static JsonElement ReadJson(ContentChange entry)
+    {
+        var (contentType, currentVersion) = Describe(entry.Section);
+        var typeInfo = EditContentJsonContext.Default.GetTypeInfo(contentType)!;
+
+        // Through the DTO, so the JSON holds exactly what a restore would bring back.
+        var content = Upgrade(entry, currentVersion).Deserialize(typeInfo)
+                      ?? throw new InvalidOperationException($"Audit entry {entry.Id} has no content.");
+
+        return JsonSerializer.SerializeToElement(content, typeInfo);
+    }
+
+    /// <summary>
+    /// An empty section as JSON: the state before the section's first entry.
+    /// </summary>
+    public static JsonElement EmptyJson(ContentSection section)
+    {
+        object empty = section switch
+        {
+            ContentSection.Rules => new RulesContent { Items = [] },
+            ContentSection.OtherRules => new OtherRulesContent { Items = [] },
+            ContentSection.ZpdRules => new ZpdRulesContent { Items = [] },
+            ContentSection.Channels => new ChannelsContent { Categories = [] },
+            ContentSection.Roles => new RolesContent { Items = [] },
+            ContentSection.Bots => new BotsContent { Items = [] },
+            ContentSection.MinorBots => new MinorBotsContent { Items = [] },
+            ContentSection.Moderators => new ModeratorsContent { Items = [] },
+            _ => throw new ArgumentOutOfRangeException(nameof(section), section, "Unknown section.")
+        };
+
+        return JsonSerializer.SerializeToElement(empty, EditContentJsonContext.Default.GetTypeInfo(empty.GetType())!);
+    }
+
     private static JsonNode Upgrade(ContentChange entry, int currentVersion)
     {
         // A newer version comes from a newer build. Reading it would drop what this build does not know.
