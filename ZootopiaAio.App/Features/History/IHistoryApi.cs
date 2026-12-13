@@ -14,4 +14,9 @@ internal interface IHistoryApi
     /// <summary>Read one audit entry with its content and the content before it.</summary>
     [Get($"{EditContentApi.ContentPath}/{HistoryApi.ChangePath}")]
     Task<ChangeDetail> GetChangeAsync(long id, CancellationToken ct = default);
+
+    /// <summary>Save one audit entry's content as a new change. Answers 409 when the section changed since the request's version.</summary>
+    [Post($"{EditContentApi.ContentPath}/{HistoryApi.RestorePath}")]
+    Task<IApiResponse<SaveSectionResponse>> RestoreChangeAsync(long id, [Body] RestoreChangeRequest request,
+        CancellationToken ct = default);
 }

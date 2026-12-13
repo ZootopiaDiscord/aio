@@ -22,7 +22,7 @@ public abstract class SaveSectionEndpoint<TRequest> : Endpoint<TRequest, SaveSec
         // A switch expression, so an outcome added to SaveSectionResult cannot be left unanswered.
         await (await command.ExecuteAsync(ct) switch
         {
-            Saved saved => Send.OkAsync(new SaveSectionResponse { Version = saved.Version }, ct),
+            Saved saved => Send.OkAsync(new SaveSectionResponse { Version = saved.Version, ChangeId = saved.ChangeId }, ct),
             Unchanged unchanged => Send.OkAsync(new SaveSectionResponse { Version = unchanged.Version }, ct),
             Conflict => SendConflictAsync(ct)
         });

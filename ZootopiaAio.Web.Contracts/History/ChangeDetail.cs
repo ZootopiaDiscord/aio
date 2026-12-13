@@ -18,4 +18,10 @@ public sealed record ChangeDetail
     /// section's first entry.
     /// </summary>
     public required JsonElement PreviousContent { get; init; }
+
+    /// <summary>The section's version now, sent with a restore.</summary>
+    public required int CurrentVersion { get; init; }
+
+    /// <summary>Whether this is the section's newest entry, whose content is already live.</summary>
+    public required bool IsLatest { get; init; }
 }

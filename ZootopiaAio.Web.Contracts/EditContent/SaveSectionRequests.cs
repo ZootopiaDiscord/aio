@@ -54,4 +54,7 @@ public sealed record SaveModeratorsRequest
 public sealed record SaveSectionResponse
 {
     public required int Version { get; init; }
+
+    /// <summary>The audit entry the save wrote, or <c>null</c> when the content was unchanged.</summary>
+    public long? ChangeId { get; init; }
 }

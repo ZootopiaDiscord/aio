@@ -14,6 +14,7 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
     private const string RolesPath = $"{EditContentApi.ContentPath}/{EditContentApi.RolesPath}";
     private const string OtherRulesPath = $"{EditContentApi.ContentPath}/{EditContentApi.OtherRulesPath}";
     private const string ZpdRulesPath = $"{EditContentApi.ContentPath}/{EditContentApi.ZpdRulesPath}";
+    private const string RulesPath = $"{EditContentApi.ContentPath}/{EditContentApi.RulesPath}";
 
     [Fact]
     public async Task GetChange_FirstAndSecondEntry_ComparesWithEmptySectionAndThenWithFirstEntry()
@@ -21,7 +22,7 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
         var ct = TestContext.Current.CancellationToken;
 
         var version = await SaveRolesAsync(await ReadRolesVersionAsync(ct), "Citizen", ct);
-        await SaveRolesAsync(version, "Officer", ct);
+        version = await SaveRolesAsync(version, "Officer", ct);
 
         var page = await ListAsync($"{ChangesPath}?section={ContentSection.Roles}", ct);
         Assert.Equal(2, page.TotalCount);
@@ -32,10 +33,14 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
         var firstDetail = await GetAsync(first.Id, ct);
         Assert.Equal("""{"items":[]}""", firstDetail.PreviousContent.GetRawText());
         Assert.Equal("""{"items":[{"name":"Citizen","description":"Role."}]}""", firstDetail.Content.GetRawText());
+        Assert.False(firstDetail.IsLatest);
+        Assert.Equal(version, firstDetail.CurrentVersion);
 
         var secondDetail = await GetAsync(second.Id, ct);
         Assert.Equal(firstDetail.Content.GetRawText(), secondDetail.PreviousContent.GetRawText());
         Assert.Equal("""{"items":[{"name":"Officer","description":"Role."}]}""", secondDetail.Content.GetRawText());
+        Assert.True(secondDetail.IsLatest);
+        Assert.Equal(version, secondDetail.CurrentVersion);
     }
 
     [Fact]
@@ -71,10 +76,30 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
         var page = await ListAsync($"{ChangesPath}?section={ContentSection.OtherRules}", ct);
         Assert.Equal(3, page.TotalCount);
         Assert.Equal(first.Id, page.Items[0].RestoredFromId);
+        Assert.Equal(page.Items[0].Id, restored.ChangeId);
 
         var newest = await GetAsync(page.Items[0].Id, ct);
         Assert.Equal((await GetAsync(first.Id, ct)).Content.GetRawText(), newest.Content.GetRawText());
         Assert.Equal(["First"], (await ReadContentAsync(ct)).OtherRules.Content.Items);
+    }
+
+    [Fact]
+    public async Task RestoreChange_ContentEqualsCurrent_KeepsVersionAndWritesNoEntry()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var version = await SaveRulesAsync((await ReadContentAsync(ct)).Rules.Version, "First", ct);
+        version = await SaveRulesAsync(version, "Second", ct);
+        version = await SaveRulesAsync(version, "First", ct);
+        var first = (await ListAsync($"{ChangesPath}?section={ContentSection.Rules}", ct)).Items[2];
+
+        var response = await RestoreAsync(first.Id, version, ct);
+        response.EnsureSuccessStatusCode();
+        var restored = await response.Content.ReadFromJsonAsync(EditContentJsonContext.Default.SaveSectionResponse, ct);
+
+        Assert.Equal(version, restored!.Version);
+        Assert.Null(restored.ChangeId);
+        Assert.Equal(3, (await ListAsync($"{ChangesPath}?section={ContentSection.Rules}", ct)).TotalCount);
     }
 
     [Fact]
@@ -136,6 +161,21 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
                 Content = new ZpdRulesContent { Items = [new RuleItem { Text = text }] }
             },
             EditContentJsonContext.Default.SaveZpdRulesRequest,
+            ct);
+
+        return await ReadVersionAsync(response, ct);
+    }
+
+    private async Task<int> SaveRulesAsync(int version, string text, CancellationToken ct)
+    {
+        var response = await host.Client.PutAsJsonAsync(
+            RulesPath,
+            new SaveRulesRequest
+            {
+                Version = version,
+                Content = new RulesContent { Items = [new RuleItem { Text = text }] }
+            },
+            EditContentJsonContext.Default.SaveRulesRequest,
             ct);
 
         return await ReadVersionAsync(response, ct);

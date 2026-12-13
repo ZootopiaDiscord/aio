@@ -33,6 +33,12 @@ public sealed class GetChangeEndpoint(SiteContentDbContext db) : Endpoint<GetCha
             .OrderByDescending(c => c.Id)
             .FirstOrDefaultAsync(ct);
 
+        var currentVersion = await db.SectionVersions
+            .Where(v => v.Section == entry.Section)
+            .Select(v => v.Version)
+            .SingleAsync(ct);
+        var isLatest = !await db.ContentChanges.AnyAsync(c => c.Section == entry.Section && c.Id > entry.Id, ct);
+
         await Send.OkAsync(new ChangeDetail
         {
             Change = new ChangeSummary
@@ -44,7 +50,9 @@ public sealed class GetChangeEndpoint(SiteContentDbContext db) : Endpoint<GetCha
                 RestoredFromId = entry.RestoredFromId
             },
             Content = SnapshotReader.ReadJson(entry),
-            PreviousContent = previous is null ? SnapshotReader.EmptyJson(entry.Section) : SnapshotReader.ReadJson(previous)
+            PreviousContent = previous is null ? SnapshotReader.EmptyJson(entry.Section) : SnapshotReader.ReadJson(previous),
+            CurrentVersion = currentVersion,
+            IsLatest = isLatest
         }, ct);
     }
 }

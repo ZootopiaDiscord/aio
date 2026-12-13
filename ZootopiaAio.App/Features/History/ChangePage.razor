@@ -7,16 +7,32 @@
 @using ZootopiaAio.Web.Contracts.History
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = ZootPolicies.Mod)]
 @inject IHistoryApi Api
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
 
 <PageTitle>@Title</PageTitle>
 <PageHeader BackHref="mod/landing-page/history">Change</PageHeader>
 
 <div class="mx-(--gutter) flex flex-col gap-4">
-    <div role="alert" class="text-red-600 dark:text-red-400">
-        @if (_failure is not null)
-        {
-            <p>@_failure</p>
-        }
+    @* One wrapper, so the empty live regions take up no extra gap. *@
+    <div>
+        <div role="alert" class="text-red-600 dark:text-red-400">
+            @if (_failure is not null)
+            {
+                <p>@_failure</p>
+            }
+            @if (_conflict)
+            {
+                <p>Someone else changed @_detail?.Change.Section.DisplayName after this page loaded. Nothing was restored.</p>
+                <button type="button" class="underline cursor-pointer" @onclick="LoadAsync">Reload</button>
+            }
+        </div>
+        <div role="status">
+            @if (Notice is not null)
+            {
+                <p>@Notice</p>
+            }
+        </div>
     </div>
 
     @if (_detail is { Change: var change })
@@ -50,6 +66,21 @@
                 </div>
             }
         </dl>
+
+        @if (_detail.IsLatest)
+        {
+            <p class="text-sm opacity-70">This is the live version of @change.Section.DisplayName.</p>
+        }
+        else
+        {
+            @* The wrapper keeps the column layout from stretching the button to full width. *@
+            <div>
+                @* aria-disabled instead of disabled, so the button keeps focus while restoring. *@
+                <ZootButton type="button" aria-disabled="@(_restoring ? "true" : null)" @onclick="RestoreAsync">
+                    @(_restoring ? "Restoring…" : "Restore this version")
+                </ZootButton>
+            </div>
+        }
     }
 
     @* Always in the page, so screen readers announce the summary when it replaces "Loading…". *@
@@ -88,6 +119,8 @@
 
 @code {
 
+    private const string RestoreFailed = "Restoring failed. Check your connection and try again.";
+
     private static readonly (bool Split, string Label)[] Layouts = [(false, "Unified"), (true, "Split")];
 
     // Text is shown as is, not embedded in HTML or script, so non-ASCII characters need no escaping.
@@ -108,6 +141,14 @@
     private bool _wasEmpty;
     private bool _split;
     private string? _failure;
+    private bool _conflict;
+    private bool _restoring;
+
+    /// <summary>Whether the last restore found the content already live.</summary>
+    private bool _unchanged;
+
+    /// <summary>The entry the last restore wrote, so its page confirms the restore.</summary>
+    private long? _restoredId;
 
     /// <summary>Counts loads, so an older answer that arrives late is ignored.</summary>
     private int _loadId;
@@ -120,6 +161,12 @@
             _ => $"{Lines(_removedCount)} removed, {Lines(_addedCount)} added."
         };
 
+    private string? Notice => _restoredId is { } restoredId && _detail?.Change.Id == restoredId
+        ? "Restored. The landing page now shows this version."
+        : _unchanged
+            ? "Nothing changed. The landing page already shows this version."
+            : null;
+
     /// <summary>Names section and date, so tabs and browser history tell changes apart.</summary>
     private string Title => _detail is { Change: var change }
         ? $"Change to {change.Section.DisplayName}, {change.ChangedAt.ToLocalTime():d}"
@@ -127,13 +174,18 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_detail?.Change.Id == Id)
+        if (_detail?.Change.Id != Id)
         {
-            return;
+            await LoadAsync();
         }
+    }
 
+    private async Task LoadAsync()
+    {
         _detail = null;
         _failure = null;
+        _conflict = false;
+        _unchanged = false;
         var load = ++_loadId;
 
         try
@@ -165,6 +217,71 @@
             {
                 _failure = "The change could not be loaded. Check your connection and reload the page.";
             }
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (_detail is not { IsLatest: false } detail || _restoring)
+        {
+            return;
+        }
+
+        var section = detail.Change.Section.DisplayName;
+
+        if (!await ConfirmAsync(
+                $"Restore this version of {section}? It goes live on the landing page right away. The current version stays in the history."))
+        {
+            return;
+        }
+
+        _restoring = true;
+        _failure = null;
+        _conflict = false;
+        _unchanged = false;
+
+        try
+        {
+            using var response = await Api.RestoreChangeAsync(detail.Change.Id,
+                new RestoreChangeRequest { Version = detail.CurrentVersion });
+
+            switch (response)
+            {
+                case { IsSuccessful: true, Content.ChangeId: { } changeId }:
+                    _restoredId = changeId;
+                    Navigation.NavigateTo($"mod/landing-page/history/{changeId}");
+                    break;
+                case { IsSuccessful: true }:
+                    _unchanged = true;
+                    break;
+                case { StatusCode: HttpStatusCode.Conflict }:
+                    _conflict = true;
+                    break;
+                default:
+                    _failure = RestoreFailed;
+                    break;
+            }
+        }
+        catch (ApiExceptionBase)
+        {
+            _failure = RestoreFailed;
+        }
+        finally
+        {
+            _restoring = false;
+        }
+    }
+
+    /// <summary>Show the browser's confirm dialog. Answer false if it fails, so nothing is restored by accident.</summary>
+    private async Task<bool> ConfirmAsync(string message)
+    {
+        try
+        {
+            return await Js.InvokeAsync<bool>("confirm", message);
+        }
+        catch (JSException)
+        {
+            return false;
         }
     }
 

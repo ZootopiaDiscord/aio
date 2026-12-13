@@ -49,7 +49,7 @@ public sealed class SaveSectionHandler<TContent>(SiteContentDbContext db, ISecti
 
         await store.ReplaceAsync(command.Content, ct);
 
-        db.ContentChanges.Add(new ContentChange
+        var change = new ContentChange
         {
             Section = section,
             ChangedBySub = command.ChangedBy.Sub,
@@ -58,7 +58,8 @@ public sealed class SaveSectionHandler<TContent>(SiteContentDbContext db, ISecti
             Content = newJson,
             SchemaVersion = store.SchemaVersion,
             RestoredFromId = command.RestoredFromId
-        });
+        };
+        db.ContentChanges.Add(change);
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -66,6 +67,6 @@ public sealed class SaveSectionHandler<TContent>(SiteContentDbContext db, ISecti
         // Not cancelled with the request: the change is committed, so the landing page must show it.
         await new SiteContentChanged().PublishAsync(Mode.WaitForAll, CancellationToken.None);
 
-        return new Saved(command.Version + 1);
+        return new Saved(command.Version + 1, change.Id);
     }
 }
