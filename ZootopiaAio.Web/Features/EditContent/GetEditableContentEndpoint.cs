@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Contracts.Landing;
 using ZootopiaAio.Web.Data;
+using Bot = ZootopiaAio.Web.Contracts.EditContent.Bot;
+using MinorBot = ZootopiaAio.Web.Contracts.EditContent.MinorBot;
+using Moderator = ZootopiaAio.Web.Contracts.EditContent.Moderator;
 using RuleKind = ZootopiaAio.Web.Data.Entities.RuleKind;
 
 namespace ZootopiaAio.Web.Features.EditContent;

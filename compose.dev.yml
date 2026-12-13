@@ -4,6 +4,7 @@
     environment:
       KEYCLOAK_CLIENT_ID: aio-dev
       S3_BUCKET: zoot-aio-dev
+      IMAGES_BASE_URL: https://f003.backblazeb2.com/file/zoot-aio-dev
     volumes:
       - /opt/certificates/zoot-aio:/run/secrets/certificates:ro
     networks:

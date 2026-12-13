@@ -9,7 +9,7 @@ namespace ZootopiaAio.Web.Features.Landing;
 /// Hold the landing page content in memory, so rendering the page never waits on the database. Filled at
 /// startup and replaced as a whole after every change, so readers always see one consistent snapshot.
 /// </summary>
-public sealed class SiteContentCache
+public sealed class SiteContentCache(SiteOptions options)
 {
     // Refreshes run one at a time, so a slow refresh cannot overwrite the result of a later one.
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
@@ -32,7 +32,7 @@ public sealed class SiteContentCache
 
         try
         {
-            _current = await LoadAsync(db, ct);
+            _current = await LoadAsync(db, options.ImagesBaseUrl, ct);
         }
         finally
         {
@@ -40,7 +40,7 @@ public sealed class SiteContentCache
         }
     }
 
-    private static async Task<SiteContent> LoadAsync(SiteContentDbContext db, CancellationToken ct)
+    private static async Task<SiteContent> LoadAsync(SiteContentDbContext db, string imagesBaseUrl, CancellationToken ct)
     {
         var rules = await db.Rules.AsNoTracking().OrderBy(r => r.Position).ToListAsync(ct);
 
@@ -96,17 +96,19 @@ public sealed class SiteContentCache
                 {
                     Name = b.Name,
                     OriginalName = b.OriginalName,
-                    ImageKey = b.ImageKey,
+                    ImageUrl = UrlOf(b.ImageKey),
                     Purposes = b.Purposes,
                     Description = b.Description
                 })
                 .ToList(),
             MinorBots = minorBots
-                .Select(b => new MinorBot { Name = b.Name, ImageKey = b.ImageKey, Description = b.Description })
+                .Select(b => new MinorBot { Name = b.Name, ImageUrl = UrlOf(b.ImageKey), Description = b.Description })
                 .ToList(),
             Moderators = moderators
-                .Select(m => new Moderator { Name = m.Name, DiscordId = m.DiscordId, AvatarKey = m.AvatarKey })
+                .Select(m => new Moderator { Name = m.Name, DiscordId = m.DiscordId, AvatarUrl = UrlOf(m.AvatarKey) })
                 .ToList()
         };
+
+        string? UrlOf(string? key) => key is null ? null : $"{imagesBaseUrl}/{key}";
     }
 }

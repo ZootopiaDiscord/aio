@@ -36,4 +36,9 @@ internal static class EnvironmentVariables
     /// B2 application key for <see cref="S3KeyId" />.
     /// </summary>
     public const string S3ApplicationKey = "S3_APPLICATION_KEY";
+
+    /// <summary>
+    /// Public URL of the image bucket. Image keys are appended to it.
+    /// </summary>
+    public const string ImagesBaseUrl = "IMAGES_BASE_URL";
 }

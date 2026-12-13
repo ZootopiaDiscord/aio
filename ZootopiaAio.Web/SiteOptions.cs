@@ -5,4 +5,5 @@ namespace ZootopiaAio.Web;
 /// </summary>
 /// <param name="InviteUrl">Discord invite link the join button points to.</param>
 /// <param name="ServerId">ID of the Discord server the channel links point to.</param>
-public sealed record SiteOptions(string InviteUrl, string ServerId);
+/// <param name="ImagesBaseUrl">Public URL of the image bucket, without a trailing slash.</param>
+public sealed record SiteOptions(string InviteUrl, string ServerId, string ImagesBaseUrl);

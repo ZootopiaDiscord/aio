@@ -36,8 +36,9 @@ public static class DependencyInjection
             var s3Bucket = configuration.GetRequiredSection(EnvironmentVariables.S3Bucket).Value!;
             var s3KeyId = configuration.GetRequiredSection(EnvironmentVariables.S3KeyId).Value!;
             var s3ApplicationKey = configuration.GetRequiredSection(EnvironmentVariables.S3ApplicationKey).Value!;
+            var imagesBaseUrl = configuration.GetRequiredSection(EnvironmentVariables.ImagesBaseUrl).Value!.TrimEnd('/');
 
-            services.AddSingleton(new SiteOptions(inviteUrl, serverId));
+            services.AddSingleton(new SiteOptions(inviteUrl, serverId, imagesBaseUrl));
             services.AddSingleton<SiteContentCache>();
             services.AddDbContext<SiteContentDbContext>(options => options.UseSiteContentDatabase(postgresConnection));
             services.AddSingleton(B2Storage.Create(s3Endpoint, s3Bucket, s3KeyId, s3ApplicationKey));

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using ZootopiaAio.Web.Contracts.EditContent;
+using ContentSection = ZootopiaAio.Web.Contracts.EditContent.ContentSection;
 using ZootopiaAio.Web.Data.Entities;
 
 namespace ZootopiaAio.Web.Data;

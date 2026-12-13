@@ -1,7 +1,6 @@
 using FastEndpoints;
 using FluentValidation;
 using ZootopiaAio.Web.Contracts.EditContent;
-using ZootopiaAio.Web.Contracts.Landing;
 
 namespace ZootopiaAio.Web.Features.EditContent.Sections.MinorBots;
 

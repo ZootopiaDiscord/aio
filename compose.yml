@@ -23,6 +23,7 @@
       S3_BUCKET: zoot-aio
       S3_KEY_ID: ${S3_KEY_ID:?S3_KEY_ID must be set}
       S3_APPLICATION_KEY: ${S3_APPLICATION_KEY:?S3_APPLICATION_KEY must be set}
+      IMAGES_BASE_URL: https://f003.backblazeb2.com/file/zoot-aio
       DATAPROTECTION_CERTIFICATE: /run/secrets/certificates/data-protection.pem
       DATAPROTECTION_PRIVATE_KEY: /run/secrets/certificates/data-protection.key
     volumes:

@@ -43,7 +43,8 @@ public sealed class WebHostFixture : IAsyncLifetime
             ["S3_ENDPOINT"] = "https://s3.invalid",
             ["S3_BUCKET"] = "test",
             ["S3_KEY_ID"] = "test",
-            ["S3_APPLICATION_KEY"] = "test"
+            ["S3_APPLICATION_KEY"] = "test",
+            ["IMAGES_BASE_URL"] = "https://images.invalid"
         });
 
         builder.Services.AddWebServices(builder.Configuration);
