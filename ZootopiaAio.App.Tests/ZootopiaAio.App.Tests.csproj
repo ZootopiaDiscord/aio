@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <OutputType>Exe</OutputType>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="xunit.v3" Version="4.0.4"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Xunit"/>
+    </ItemGroup>
+
+    <!--
+        Linked instead of referencing ZootopiaAio.App: building the App also builds its Tailwind CSS and WebAssembly
+        output, which disturbs a running 'dotnet watch'. Link each App file that gets tests here.
+    -->
+    <ItemGroup>
+        <Compile Include="..\ZootopiaAio.App\Features\History\LineDiff.cs" Link="Linked\LineDiff.cs"/>
+    </ItemGroup>
+
+</Project>

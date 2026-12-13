@@ -1,0 +1,189 @@
+@* Line diff as a table, unified or side by side. Collapsed runs of unchanged lines expand in place. Colour is never
+   the only cue: every changed line carries a visible + or − and a screen reader label. *@
+@* pb-2 and, without the visible header, pt-2 match the header's own py-2. *@
+<div class="rounded-lg overflow-hidden pb-2 bg-black/5 dark:bg-black/25 @(Split ? string.Empty : "pt-2")">
+    <table aria-label="Changes" class="w-full table-fixed font-mono text-sm">
+        <thead>
+        @if (Split)
+        {
+            <tr class="font-sans text-left [&_th]:px-3 [&_th]:py-2 [&_th]:font-normal [&_th]:opacity-70">
+                <th scope="col">Before</th>
+                <th scope="col" class="border-l border-current/10">After</th>
+            </tr>
+        }
+        else
+        {
+            @* Headers for screen readers only. The zero padding keeps the empty row from taking space. *@
+            <tr class="[&_th]:p-0">
+                <th scope="col" class="w-8">
+                    <span class="sr-only">Change</span>
+                </th>
+                <th scope="col">
+                    <span class="sr-only">Line</span>
+                </th>
+            </tr>
+        }
+        </thead>
+        @* One keyed tbody per segment, so Blazor matches whole segments. Matched by row, an expanded segment's
+           first row could reuse another segment's element, whose @ref Blazor does not assign again. *@
+        @for (var s = 0; s < Segments.Count; s++)
+        {
+            var index = s;
+            var segment = Segments[index];
+            var collapsed = segment.Collapsed && !_expanded.Contains(index);
+
+            <tbody @key="segment"
+                   class="@(collapsed ? "border-y border-current/10 first-of-type:border-t-0 last:border-b-0" : string.Empty)">
+            @if (collapsed)
+            {
+                <tr>
+                    <td colspan="2" class="p-0">
+                        <button type="button" @onclick="() => Expand(index)"
+                                class="w-full px-3 py-2 text-left font-sans cursor-pointer
+                                           hover:bg-black/5 active:bg-black/10 dark:hover:bg-black/20 dark:active:bg-black/30
+                                           focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zoot-dark">
+                            Show @segment.Lines.Count unchanged lines
+                        </button>
+                    </td>
+                </tr>
+            }
+            else if (Split)
+            {
+                @* The first row of each segment is focusable by script, so focus lands on it after expanding. *@
+                var rows = _splitRows[index];
+                for (var r = 0; r < rows.Count; r++)
+                {
+                    if (r == 0)
+                    {
+                        <tr tabindex="-1" @ref="_segmentStarts[index]" class="@FocusClass">
+                            @SplitCell(rows[r].Before)@SplitCell(rows[r].After)
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>@SplitCell(rows[r].Before)@SplitCell(rows[r].After)</tr>
+                    }
+                }
+            }
+            else
+            {
+                for (var r = 0; r < segment.Lines.Count; r++)
+                {
+                    var line = segment.Lines[r];
+                    if (r == 0)
+                    {
+                        <tr tabindex="-1" @ref="_segmentStarts[index]" class="@LineClass(line.Kind) @FocusClass">
+                            @MarkerCell(line.Kind)@TextCell(line.Text)
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr class="@LineClass(line.Kind)">@MarkerCell(line.Kind)@TextCell(line.Text)</tr>
+                    }
+                }
+            }
+            </tbody>
+        }
+    </table>
+</div>
+
+@code {
+
+    private const string FocusClass = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zoot-dark";
+
+    /// <summary>The diff from <see cref="LineDiff.Collapse" />.</summary>
+    [Parameter]
+    [EditorRequired]
+    public required IReadOnlyList<DiffSegment> Segments { get; set; }
+
+    /// <summary>Show before and after side by side instead of one below the other.</summary>
+    [Parameter]
+    public bool Split { get; set; }
+
+    private IReadOnlyList<DiffSegment>? _shownSegments;
+    private List<SplitRow>[] _splitRows = [];
+    private ElementReference[] _segmentStarts = [];
+    private readonly HashSet<int> _expanded = [];
+
+    /// <summary>The segment just expanded, whose first row gets focus after the next render.</summary>
+    private int? _focusSegment;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(Segments, _shownSegments))
+        {
+            return;
+        }
+
+        _shownSegments = Segments;
+        _splitRows = [.. Segments.Select(s => LineDiff.ToSplitRows(s.Lines))];
+        _segmentStarts = new ElementReference[Segments.Count];
+        _expanded.Clear();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusSegment is { } index)
+        {
+            _focusSegment = null;
+            await _segmentStarts[index].FocusAsync();
+        }
+    }
+
+    private void Expand(int index)
+    {
+        _expanded.Add(index);
+        _focusSegment = index;
+    }
+
+    private static string LineClass(DiffKind kind)
+    {
+        return kind switch
+        {
+            DiffKind.Removed => "bg-red-500/15",
+            DiffKind.Added => "bg-green-500/15",
+            _ => string.Empty
+        };
+    }
+
+    private static RenderFragment MarkerCell(DiffKind kind)
+    {
+        return @<td class="align-top text-center select-none">@Marker(kind)</td>;
+    }
+
+    private static RenderFragment TextCell(string text)
+    {
+        return @<td class="pr-3 align-top whitespace-pre-wrap wrap-break-word">@text</td>;
+    }
+
+    /// <summary>One side of a side-by-side row. Empty and dimmed where this side has no line.</summary>
+    private static RenderFragment SplitCell(DiffLine? line)
+    {
+        return @<td class="align-top border-l border-current/10 first:border-l-0
+                           @(line is null ? "bg-black/5 dark:bg-black/20" : LineClass(line.Kind))">
+                   @if (line is not null)
+                   {
+                       <div class="flex">
+                           <span class="w-6 shrink-0 text-center select-none">@Marker(line.Kind)</span>
+                           <span class="min-w-0 pr-2 whitespace-pre-wrap wrap-break-word">@line.Text</span>
+                       </div>
+                   }
+               </td>;
+    }
+
+    /// <summary>Visible + or −, with a label for screen readers. Nothing for unchanged lines.</summary>
+    private static RenderFragment Marker(DiffKind kind)
+    {
+        return kind switch
+        {
+            DiffKind.Removed => @<span class="text-red-700 dark:text-red-300">
+                                    <span aria-hidden="true">−</span><span class="sr-only">Removed</span>
+                                </span>,
+            DiffKind.Added => @<span class="text-green-700 dark:text-green-300">
+                                  <span aria-hidden="true">+</span><span class="sr-only">Added</span>
+                              </span>,
+            _ => @<span></span>
+        };
+    }
+
+}
