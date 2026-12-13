@@ -7,20 +7,19 @@ public sealed class SaveModeratorsValidatorTests
 {
     private readonly SaveModeratorsValidator _validator = new();
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("mod-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
-    public void Validate_ValidModerator_IsValid(string? avatarKey)
+    [Fact]
+    public void Validate_ValidModerator_IsValid()
     {
-        var result = _validator.Validate(Request(Moderator() with { AvatarKey = avatarKey }));
+        var result = _validator.Validate(Request(Moderator()));
 
         Assert.True(result.IsValid);
     }
 
     [Theory]
+    [InlineData(null)]
     [InlineData("mod-avatars/129352231664222208.jpg")]
     [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
-    public void Validate_InvalidAvatarKey_IsInvalid(string avatarKey)
+    public void Validate_InvalidAvatarKey_IsInvalid(string? avatarKey)
     {
         var result = _validator.Validate(Request(Moderator() with { AvatarKey = avatarKey }));
 
@@ -49,7 +48,12 @@ public sealed class SaveModeratorsValidatorTests
 
     private static Moderator Moderator()
     {
-        return new Moderator { Name = "Tawmy", DiscordId = "129352231664222208" };
+        return new Moderator
+        {
+            Name = "Tawmy",
+            DiscordId = "129352231664222208",
+            AvatarKey = "mod-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png"
+        };
     }
 
     private static SaveModeratorsRequest Request(params Moderator[] moderators)

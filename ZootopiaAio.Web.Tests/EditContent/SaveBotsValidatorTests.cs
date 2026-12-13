@@ -8,11 +8,10 @@ public sealed class SaveBotsValidatorTests
     private readonly SaveBotsValidator _validator = new();
 
     [Theory]
-    [InlineData(null)]
     [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
     [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.jpg")]
     [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.webp")]
-    public void Validate_ValidBot_IsValid(string? imageKey)
+    public void Validate_ValidBot_IsValid(string imageKey)
     {
         var result = _validator.Validate(Request(Bot() with { ImageKey = imageKey }));
 
@@ -28,6 +27,7 @@ public sealed class SaveBotsValidatorTests
     }
 
     [Theory]
+    [InlineData(null)]
     [InlineData("")]
     [InlineData("bot-avatars/judy-hopps.jpg")]
     [InlineData("mod-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
@@ -35,7 +35,7 @@ public sealed class SaveBotsValidatorTests
     [InlineData("bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.gif")]
     [InlineData("bot-avatars/../3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
     [InlineData("https://example.com/bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png")]
-    public void Validate_InvalidImageKey_IsInvalid(string imageKey)
+    public void Validate_InvalidImageKey_IsInvalid(string? imageKey)
     {
         var result = _validator.Validate(Request(Bot() with { ImageKey = imageKey }));
 
@@ -74,6 +74,7 @@ public sealed class SaveBotsValidatorTests
         {
             Name = "Judy Hopps",
             OriginalName = "Carl-bot",
+            ImageKey = "bot-avatars/3f2504e0-4f89-11d3-9a0c-0305e82c3301.png",
             Purposes = ["Verification", "Moderation"],
             Description = "Verifies new members."
         };
