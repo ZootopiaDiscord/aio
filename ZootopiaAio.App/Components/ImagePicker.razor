@@ -1,3 +1,4 @@
+@using Refit
 @using ZootopiaAio.App.Features.EditContent
 @using ZootopiaAio.Web.Contracts.Images
 @inject ContentEditorClient Client
@@ -124,7 +125,7 @@
                     break;
             }
         }
-        catch (Refit.ApiExceptionBase)
+        catch (ApiExceptionBase)
         {
             _uploadErrors = [$"Uploading the {Label} failed. Check your connection and try again."];
         }

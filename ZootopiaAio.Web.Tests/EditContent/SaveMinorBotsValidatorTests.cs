@@ -51,8 +51,13 @@ public sealed class SaveMinorBotsValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static MinorBot Bot() => new() { Name = "Disboard", Description = "Bumps the server." };
+    private static MinorBot Bot()
+    {
+        return new MinorBot { Name = "Disboard", Description = "Bumps the server." };
+    }
 
-    private static SaveMinorBotsRequest Request(params MinorBot[] bots) =>
-        new() { Version = 0, Content = new MinorBotsContent { Items = bots } };
+    private static SaveMinorBotsRequest Request(params MinorBot[] bots)
+    {
+        return new SaveMinorBotsRequest { Version = 0, Content = new MinorBotsContent { Items = bots } };
+    }
 }

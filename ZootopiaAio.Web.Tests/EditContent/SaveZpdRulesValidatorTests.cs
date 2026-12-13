@@ -44,6 +44,8 @@ public sealed class SaveZpdRulesValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static SaveZpdRulesRequest Request(RuleItem item) =>
-        new() { Version = 0, Content = new ZpdRulesContent { Items = [item] } };
+    private static SaveZpdRulesRequest Request(RuleItem item)
+    {
+        return new SaveZpdRulesRequest { Version = 0, Content = new ZpdRulesContent { Items = [item] } };
+    }
 }

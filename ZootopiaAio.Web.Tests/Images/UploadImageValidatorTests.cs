@@ -112,8 +112,13 @@ public sealed class UploadImageValidatorTests
         return bytes;
     }
 
-    private static FormFile File(byte[] bytes, string fileName = "image") =>
-        new(new MemoryStream(bytes), 0, bytes.Length, ImagesApi.FileField, fileName);
+    private static FormFile File(byte[] bytes, string fileName = "image")
+    {
+        return new FormFile(new MemoryStream(bytes), 0, bytes.Length, ImagesApi.FileField, fileName);
+    }
 
-    private static UploadImageRequest Request(ImageKind? kind, IFormFile? file) => new() { Kind = kind, File = file };
+    private static UploadImageRequest Request(ImageKind? kind, IFormFile? file)
+    {
+        return new UploadImageRequest { Kind = kind, File = file };
+    }
 }

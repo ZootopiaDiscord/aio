@@ -67,8 +67,13 @@ public sealed class SaveRolesValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static Role Role(string name, string description) => new() { Name = name, Description = description };
+    private static Role Role(string name, string description)
+    {
+        return new Role { Name = name, Description = description };
+    }
 
-    private static SaveRolesRequest Request(params Role[] roles) =>
-        new() { Version = 0, Content = new RolesContent { Items = roles } };
+    private static SaveRolesRequest Request(params Role[] roles)
+    {
+        return new SaveRolesRequest { Version = 0, Content = new RolesContent { Items = roles } };
+    }
 }

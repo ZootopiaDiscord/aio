@@ -14,6 +14,8 @@ public sealed class SaveBotsEndpoint : SaveSectionEndpoint<SaveBotsRequest, Bots
         Group<ModGroup>();
     }
 
-    public override Task HandleAsync(SaveBotsRequest req, CancellationToken ct) =>
-        SaveAsync(req.Version, req.Content, ct);
+    public override Task HandleAsync(SaveBotsRequest req, CancellationToken ct)
+    {
+        return SaveAsync(req.Version, req.Content, ct);
+    }
 }

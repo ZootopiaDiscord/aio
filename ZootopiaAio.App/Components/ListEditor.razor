@@ -17,15 +17,18 @@
                         <div class="flex gap-1">
                             <button type="button" class="@ButtonClass" disabled="@(index is 0)"
                                     aria-label="@($"Move {ItemName} {number} up")"
-                                    @onclick="() => MoveAsync(index, index - 1)">↑
+                                    @onclick="() => MoveAsync(index, index - 1)">
+                                ↑
                             </button>
                             <button type="button" class="@ButtonClass" disabled="@(index == Items.Count - 1)"
                                     aria-label="@($"Move {ItemName} {number} down")"
-                                    @onclick="() => MoveAsync(index, index + 1)">↓
+                                    @onclick="() => MoveAsync(index, index + 1)">
+                                ↓
                             </button>
                             <button type="button" class="@ButtonClass"
                                     aria-label="@($"Remove {ItemName} {number}")"
-                                    @onclick="() => RemoveAsync(index)">✕
+                                    @onclick="() => RemoveAsync(index)">
+                                ✕
                             </button>
                         </div>
                         @if (ItemControls is not null)

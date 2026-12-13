@@ -24,7 +24,7 @@ public sealed class ContentChange
     /// <summary>The section's content DTO as JSON.</summary>
     public required string Content { get; set; }
 
-    /// <summary>The shape of <see cref="Content"/>, the section's schema version at the time of the save.</summary>
+    /// <summary>The shape of <see cref="Content" />, the section's schema version at the time of the save.</summary>
     public int SchemaVersion { get; set; }
 
     /// <summary>The entry whose content a restore brought back, or <c>null</c> for an ordinary save.</summary>

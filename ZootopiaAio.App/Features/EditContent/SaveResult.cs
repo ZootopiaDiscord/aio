@@ -1,7 +1,7 @@
 namespace ZootopiaAio.App.Features.EditContent;
 
 /// <summary>The outcome of saving a section.</summary>
-public closed record class SaveResult;
+public closed record SaveResult;
 
 /// <summary>Saved or unchanged. Send <see cref="Version" /> with the next save.</summary>
 public sealed record SaveSucceeded(int Version) : SaveResult;

@@ -109,6 +109,9 @@ public sealed class SiteContentCache(SiteOptions options)
                 .ToList()
         };
 
-        string? UrlOf(string? key) => key is null ? null : options.ImageUrl(key);
+        string? UrlOf(string? key)
+        {
+            return key is null ? null : options.ImageUrl(key);
+        }
     }
 }

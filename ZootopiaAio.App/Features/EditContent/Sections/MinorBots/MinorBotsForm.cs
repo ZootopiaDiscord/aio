@@ -14,7 +14,10 @@ internal sealed class MinorBotsForm : ISectionForm<MinorBotsForm, MinorBotsConte
         return form;
     }
 
-    public MinorBotsContent ToContent() => new() { Items = [.. Items.Select(b => b.ToMinorBot())] };
+    public MinorBotsContent ToContent()
+    {
+        return new MinorBotsContent { Items = [.. Items.Select(b => b.ToMinorBot())] };
+    }
 }
 
 internal sealed class MinorBotForm
@@ -26,17 +29,23 @@ internal sealed class MinorBotForm
 
     public string Description { get; set; } = string.Empty;
 
-    public static MinorBotForm From(MinorBot bot) => new()
+    public static MinorBotForm From(MinorBot bot)
     {
-        Name = bot.Name,
-        ImageKey = bot.ImageKey,
-        Description = bot.Description
-    };
+        return new MinorBotForm
+        {
+            Name = bot.Name,
+            ImageKey = bot.ImageKey,
+            Description = bot.Description
+        };
+    }
 
-    public MinorBot ToMinorBot() => new()
+    public MinorBot ToMinorBot()
     {
-        Name = Name,
-        ImageKey = ImageKey,
-        Description = Description
-    };
+        return new MinorBot
+        {
+            Name = Name,
+            ImageKey = ImageKey,
+            Description = Description
+        };
+    }
 }

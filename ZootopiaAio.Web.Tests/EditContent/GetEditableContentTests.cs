@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using ZootopiaAio.Web.Contracts.EditContent;
 
 namespace ZootopiaAio.Web.Tests.EditContent;
@@ -31,7 +30,9 @@ public sealed class GetEditableContentTests(WebHostFixture host) : IClassFixture
         Assert.Empty(after.Rules.ImageUrls);
     }
 
-    private async Task<EditableContent> ReadAsync(CancellationToken ct) =>
-        (await host.Client.GetFromJsonAsync(
+    private async Task<EditableContent> ReadAsync(CancellationToken ct)
+    {
+        return (await host.Client.GetFromJsonAsync(
             EditContentApi.ContentPath, EditContentJsonContext.Default.EditableContent, ct))!;
+    }
 }

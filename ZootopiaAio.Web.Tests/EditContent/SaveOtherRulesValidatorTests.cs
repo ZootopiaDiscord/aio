@@ -31,6 +31,8 @@ public sealed class SaveOtherRulesValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static SaveOtherRulesRequest Request(string item) =>
-        new() { Version = 0, Content = new OtherRulesContent { Items = [item] } };
+    private static SaveOtherRulesRequest Request(string item)
+    {
+        return new SaveOtherRulesRequest { Version = 0, Content = new OtherRulesContent { Items = [item] } };
+    }
 }

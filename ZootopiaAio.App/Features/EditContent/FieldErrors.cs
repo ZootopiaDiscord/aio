@@ -24,10 +24,13 @@ public sealed class FieldErrors(IReadOnlyList<FieldError> errors)
     ];
 
     /// <summary>Errors for a JSON path like <c>content.items[0].text</c>. Case-insensitive, as the server's casing varies.</summary>
-    public IReadOnlyList<string> For(string path) =>
-    [
-        .. errors
-            .Where(e => string.Equals(e.Name, path, StringComparison.OrdinalIgnoreCase))
-            .Select(e => e.Reason)
-    ];
+    public IReadOnlyList<string> For(string path)
+    {
+        return
+        [
+            .. errors
+                .Where(e => string.Equals(e.Name, path, StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.Reason)
+        ];
+    }
 }

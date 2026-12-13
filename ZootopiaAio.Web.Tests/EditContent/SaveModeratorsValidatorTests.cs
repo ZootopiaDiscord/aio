@@ -47,8 +47,13 @@ public sealed class SaveModeratorsValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static Moderator Moderator() => new() { Name = "Tawmy", DiscordId = "129352231664222208" };
+    private static Moderator Moderator()
+    {
+        return new Moderator { Name = "Tawmy", DiscordId = "129352231664222208" };
+    }
 
-    private static SaveModeratorsRequest Request(params Moderator[] moderators) =>
-        new() { Version = 0, Content = new ModeratorsContent { Items = moderators } };
+    private static SaveModeratorsRequest Request(params Moderator[] moderators)
+    {
+        return new SaveModeratorsRequest { Version = 0, Content = new ModeratorsContent { Items = moderators } };
+    }
 }

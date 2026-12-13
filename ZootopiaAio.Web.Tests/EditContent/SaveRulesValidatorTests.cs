@@ -44,6 +44,8 @@ public sealed class SaveRulesValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static SaveRulesRequest Request(RuleItem item) =>
-        new() { Version = 0, Content = new RulesContent { Items = [item] } };
+    private static SaveRulesRequest Request(RuleItem item)
+    {
+        return new SaveRulesRequest { Version = 0, Content = new RulesContent { Items = [item] } };
+    }
 }

@@ -3,7 +3,7 @@ using ZootopiaAio.Web.Contracts.Images;
 namespace ZootopiaAio.App.Features.EditContent;
 
 /// <summary>The outcome of uploading an image.</summary>
-public closed record class UploadResult;
+public closed record UploadResult;
 
 /// <summary>Uploaded. The image is used once the section referring to its key is saved.</summary>
 public sealed record UploadSucceeded(UploadImageResponse Image) : UploadResult;

@@ -1,7 +1,7 @@
 namespace ZootopiaAio.Web.Features.EditContent.SaveSection;
 
 /// <summary>The outcome of a <see cref="SaveSectionCommand{TContent}" />.</summary>
-public closed record class SaveSectionResult;
+public closed record SaveSectionResult;
 
 /// <summary>The content was replaced and the section is now at <paramref name="Version" />.</summary>
 public sealed record Saved(int Version) : SaveSectionResult;

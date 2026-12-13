@@ -51,14 +51,17 @@ public sealed class ChannelsStore(SiteContentDbContext db) : ISectionStore<Chann
             Position = position,
             Name = category.Name,
             Audience = category.Audience,
-            Channels = [.. category.Channels.Select((channel, channelPosition) => new ChannelEntity
-            {
-                Position = channelPosition,
-                Name = channel.Name,
-                DiscordId = channel.Id,
-                Description = channel.Description,
-                Audience = channel.Audience
-            })]
+            Channels =
+            [
+                .. category.Channels.Select((channel, channelPosition) => new ChannelEntity
+                {
+                    Position = channelPosition,
+                    Name = channel.Name,
+                    DiscordId = channel.Id,
+                    Description = channel.Description,
+                    Audience = channel.Audience
+                })
+            ]
         }));
     }
 }

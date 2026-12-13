@@ -7,8 +7,21 @@
 </NavLink>
 
 @code {
-    [Parameter] [EditorRequired] public required RenderFragment ChildContent { get; set; }
-    [Parameter] [EditorRequired] public required string Href { get; set; }
-    [Parameter] [EditorRequired] public required NavLinkMatch Match { get; set; }
-    [Parameter] [EditorRequired] public required string Icon { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required string Href { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required NavLinkMatch Match { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public required string Icon { get; set; }
+
 }

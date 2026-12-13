@@ -14,7 +14,10 @@ internal sealed class ModeratorsForm : ISectionForm<ModeratorsForm, ModeratorsCo
         return form;
     }
 
-    public ModeratorsContent ToContent() => new() { Items = [.. Items.Select(m => m.ToModerator())] };
+    public ModeratorsContent ToContent()
+    {
+        return new ModeratorsContent { Items = [.. Items.Select(m => m.ToModerator())] };
+    }
 }
 
 internal sealed class ModeratorForm
@@ -26,17 +29,23 @@ internal sealed class ModeratorForm
     /// <summary>Key of the uploaded avatar, set by the <see cref="Components.ImagePicker" />.</summary>
     public string? AvatarKey { get; set; }
 
-    public static ModeratorForm From(Moderator moderator) => new()
+    public static ModeratorForm From(Moderator moderator)
     {
-        Name = moderator.Name,
-        DiscordId = moderator.DiscordId,
-        AvatarKey = moderator.AvatarKey
-    };
+        return new ModeratorForm
+        {
+            Name = moderator.Name,
+            DiscordId = moderator.DiscordId,
+            AvatarKey = moderator.AvatarKey
+        };
+    }
 
-    public Moderator ToModerator() => new()
+    public Moderator ToModerator()
     {
-        Name = Name,
-        DiscordId = DiscordId,
-        AvatarKey = AvatarKey
-    };
+        return new Moderator
+        {
+            Name = Name,
+            DiscordId = DiscordId,
+            AvatarKey = AvatarKey
+        };
+    }
 }

@@ -14,6 +14,8 @@ public sealed class SaveRolesEndpoint : SaveSectionEndpoint<SaveRolesRequest, Ro
         Group<ModGroup>();
     }
 
-    public override Task HandleAsync(SaveRolesRequest req, CancellationToken ct) =>
-        SaveAsync(req.Version, req.Content, ct);
+    public override Task HandleAsync(SaveRolesRequest req, CancellationToken ct)
+    {
+        return SaveAsync(req.Version, req.Content, ct);
+    }
 }

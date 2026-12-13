@@ -14,7 +14,10 @@ public sealed record ChangedBy(string Sub, string Name)
     /// values are always present.
     /// </summary>
     /// <exception cref="InvalidOperationException">The user has no subject or no name.</exception>
-    public static ChangedBy FromUser(ClaimsPrincipal user) => new(
-        user.FindFirstValue(SubClaimType) ?? throw new InvalidOperationException("The user has no subject claim."),
-        user.Identity?.Name ?? throw new InvalidOperationException("The user has no name."));
+    public static ChangedBy FromUser(ClaimsPrincipal user)
+    {
+        return new ChangedBy(
+            user.FindFirstValue(SubClaimType) ?? throw new InvalidOperationException("The user has no subject claim."),
+            user.Identity?.Name ?? throw new InvalidOperationException("The user has no name."));
+    }
 }

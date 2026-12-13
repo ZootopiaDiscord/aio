@@ -32,10 +32,13 @@ public sealed class UploadImageEndpoint(B2Storage storage, SiteOptions options) 
     }
 
     // The section validators only accept keys in these folders.
-    private static string FolderOf(ImageKind kind) => kind switch
+    private static string FolderOf(ImageKind kind)
     {
-        ImageKind.BotAvatar => "bot-avatars",
-        ImageKind.ModAvatar => "mod-avatars",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
-    };
+        return kind switch
+        {
+            ImageKind.BotAvatar => "bot-avatars",
+            ImageKind.ModAvatar => "mod-avatars",
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+        };
+    }
 }

@@ -16,6 +16,8 @@ public static partial class ContentMarkup
 
     private const string BulletPrefix = "- ";
 
+    private static readonly HashSet<string> AllowedTags = ["<channel>", "<command>", "</>", "<u>", "</u>"];
+
     public static MarkupString ToHtml(string text)
     {
         var html = new StringBuilder();
@@ -63,15 +65,22 @@ public static partial class ContentMarkup
     }
 
     /// <summary>Whether <paramref name="text" /> has a line break, for fields that are shown as plain text.</summary>
-    public static bool HasLineBreak(string text) => text.AsSpan().ContainsAny('\r', '\n');
+    public static bool HasLineBreak(string text)
+    {
+        return text.AsSpan().ContainsAny('\r', '\n');
+    }
 
     /// <summary>Find every tag in <paramref name="text" />, for fields that are shown as plain text.</summary>
-    public static IReadOnlyList<string> FindTags(string text) =>
-        [.. AnyTag().Matches(text).Select(match => match.Value)];
+    public static IReadOnlyList<string> FindTags(string text)
+    {
+        return [.. AnyTag().Matches(text).Select(match => match.Value)];
+    }
 
     /// <summary>Find every tag in <paramref name="text" /> that <see cref="ToHtml" /> does not expand.</summary>
-    public static IReadOnlyList<string> FindDisallowedTags(string text) =>
-        [.. FindTags(text).Where(tag => !AllowedTags.Contains(tag))];
+    public static IReadOnlyList<string> FindDisallowedTags(string text)
+    {
+        return [.. FindTags(text).Where(tag => !AllowedTags.Contains(tag))];
+    }
 
     /// <summary>Encode one line and expand the allowed tags in it.</summary>
     private static string ExpandTags(string line)
@@ -81,8 +90,6 @@ public static partial class ContentMarkup
         html = CommandTag().Replace(html, """<span class="command">$1</span>""");
         return UnderlineTag().Replace(html, "<u>$1</u>");
     }
-
-    private static readonly HashSet<string> AllowedTags = ["<channel>", "<command>", "</>", "<u>", "</u>"];
 
     [GeneratedRegex("&lt;channel&gt;(.*?)&lt;/&gt;", RegexOptions.Singleline)]
     private static partial Regex ChannelTag();

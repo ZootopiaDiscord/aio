@@ -9,5 +9,8 @@ namespace ZootopiaAio.Web;
 public sealed record SiteOptions(string InviteUrl, string ServerId, string ImagesBaseUrl)
 {
     /// <summary>Build the public URL of an image from its key. Clients never build image URLs themselves.</summary>
-    public string ImageUrl(string key) => $"{ImagesBaseUrl}/{key}";
+    public string ImageUrl(string key)
+    {
+        return $"{ImagesBaseUrl}/{key}";
+    }
 }

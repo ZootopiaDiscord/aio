@@ -15,7 +15,10 @@ internal sealed class RulesForm : ISectionForm<RulesForm, RulesContent>
         return form;
     }
 
-    public RulesContent ToContent() => new() { Items = [.. Items.Select(i => i.ToRuleItem())] };
+    public RulesContent ToContent()
+    {
+        return new RulesContent { Items = [.. Items.Select(i => i.ToRuleItem())] };
+    }
 }
 
 internal sealed class RuleItemForm
@@ -31,5 +34,8 @@ internal sealed class RuleItemForm
         return form;
     }
 
-    public RuleItem ToRuleItem() => new() { Text = Text, SubItems = [.. SubItems] };
+    public RuleItem ToRuleItem()
+    {
+        return new RuleItem { Text = Text, SubItems = [.. SubItems] };
+    }
 }

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Contracts.Landing;
 
@@ -42,12 +41,14 @@ public sealed class SaveRulesTests(WebHostFixture host) : IClassFixture<WebHostF
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
-    private Task<HttpResponseMessage> SaveAsync(int version, string text, CancellationToken ct) =>
-        host.Client.PutAsJsonAsync(
+    private Task<HttpResponseMessage> SaveAsync(int version, string text, CancellationToken ct)
+    {
+        return host.Client.PutAsJsonAsync(
             RulesPath,
             new SaveRulesRequest { Version = version, Content = new RulesContent { Items = [new RuleItem { Text = text }] } },
             EditContentJsonContext.Default.SaveRulesRequest,
             ct);
+    }
 
     private async Task<int> ReadRulesVersionAsync(CancellationToken ct)
     {

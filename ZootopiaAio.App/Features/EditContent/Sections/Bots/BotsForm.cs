@@ -14,7 +14,10 @@ internal sealed class BotsForm : ISectionForm<BotsForm, BotsContent>
         return form;
     }
 
-    public BotsContent ToContent() => new() { Items = [.. Items.Select(b => b.ToBot())] };
+    public BotsContent ToContent()
+    {
+        return new BotsContent { Items = [.. Items.Select(b => b.ToBot())] };
+    }
 }
 
 internal sealed class BotForm
@@ -43,12 +46,15 @@ internal sealed class BotForm
         return form;
     }
 
-    public Bot ToBot() => new()
+    public Bot ToBot()
     {
-        Name = Name,
-        OriginalName = OriginalName,
-        ImageKey = ImageKey,
-        Purposes = [.. Purposes],
-        Description = Description
-    };
+        return new Bot
+        {
+            Name = Name,
+            OriginalName = OriginalName,
+            ImageKey = ImageKey,
+            Purposes = [.. Purposes],
+            Description = Description
+        };
+    }
 }

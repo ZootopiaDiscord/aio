@@ -15,7 +15,10 @@ internal sealed class RolesForm : ISectionForm<RolesForm, RolesContent>
         return form;
     }
 
-    public RolesContent ToContent() => new() { Items = [.. Items.Select(r => r.ToRole())] };
+    public RolesContent ToContent()
+    {
+        return new RolesContent { Items = [.. Items.Select(r => r.ToRole())] };
+    }
 }
 
 internal sealed class RoleForm
@@ -24,7 +27,13 @@ internal sealed class RoleForm
 
     public string Description { get; set; } = string.Empty;
 
-    public static RoleForm From(Role role) => new() { Name = role.Name, Description = role.Description };
+    public static RoleForm From(Role role)
+    {
+        return new RoleForm { Name = role.Name, Description = role.Description };
+    }
 
-    public Role ToRole() => new() { Name = Name, Description = Description };
+    public Role ToRole()
+    {
+        return new Role { Name = Name, Description = Description };
+    }
 }

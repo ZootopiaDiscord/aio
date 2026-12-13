@@ -15,5 +15,8 @@ internal sealed class ZpdRulesForm : ISectionForm<ZpdRulesForm, ZpdRulesContent>
         return form;
     }
 
-    public ZpdRulesContent ToContent() => new() { Items = [.. Items.Select(i => i.ToRuleItem())] };
+    public ZpdRulesContent ToContent()
+    {
+        return new ZpdRulesContent { Items = [.. Items.Select(i => i.ToRuleItem())] };
+    }
 }

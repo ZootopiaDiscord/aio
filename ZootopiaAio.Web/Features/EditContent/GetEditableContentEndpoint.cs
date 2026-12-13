@@ -123,16 +123,20 @@ public sealed class GetEditableContentEndpoint(SiteContentDbContext db, SiteOpti
 
         // Every section has a version row from the first migration on, so the lookup cannot miss.
         VersionedContent<TContent> Versioned<TContent>(
-            ContentSection section, TContent sectionContent, IReadOnlyDictionary<string, string>? imageUrls = null) =>
-            new()
+            ContentSection section, TContent sectionContent, IReadOnlyDictionary<string, string>? imageUrls = null)
+        {
+            return new VersionedContent<TContent>
             {
                 Version = versions[section],
                 Content = sectionContent,
                 ImageUrls = imageUrls ?? ReadOnlyDictionary<string, string>.Empty
             };
+        }
 
         // Two entries may share an image, so each key is listed once.
-        Dictionary<string, string> UrlsOf(IEnumerable<string?> keys) =>
-            keys.OfType<string>().Distinct().ToDictionary(key => key, options.ImageUrl);
+        Dictionary<string, string> UrlsOf(IEnumerable<string?> keys)
+        {
+            return keys.OfType<string>().Distinct().ToDictionary(key => key, options.ImageUrl);
+        }
     }
 }

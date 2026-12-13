@@ -68,14 +68,19 @@ public sealed class SaveBotsValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static Bot Bot() => new()
+    private static Bot Bot()
     {
-        Name = "Judy Hopps",
-        OriginalName = "Carl-bot",
-        Purposes = ["Verification", "Moderation"],
-        Description = "Verifies new members."
-    };
+        return new Bot
+        {
+            Name = "Judy Hopps",
+            OriginalName = "Carl-bot",
+            Purposes = ["Verification", "Moderation"],
+            Description = "Verifies new members."
+        };
+    }
 
-    private static SaveBotsRequest Request(params Bot[] bots) =>
-        new() { Version = 0, Content = new BotsContent { Items = bots } };
+    private static SaveBotsRequest Request(params Bot[] bots)
+    {
+        return new SaveBotsRequest { Version = 0, Content = new BotsContent { Items = bots } };
+    }
 }

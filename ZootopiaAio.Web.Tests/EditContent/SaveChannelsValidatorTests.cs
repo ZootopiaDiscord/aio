@@ -56,12 +56,18 @@ public sealed class SaveChannelsValidatorTests
         Assert.False(result.IsValid);
     }
 
-    private static Channel Channel() =>
-        new() { Name = "general", Id = "164188105031680000", Description = "Talk about anything." };
+    private static Channel Channel()
+    {
+        return new Channel { Name = "general", Id = "164188105031680000", Description = "Talk about anything." };
+    }
 
-    private static ChannelCategory Category(string name, params Channel[] channels) =>
-        new() { Name = name, Channels = channels };
+    private static ChannelCategory Category(string name, params Channel[] channels)
+    {
+        return new ChannelCategory { Name = name, Channels = channels };
+    }
 
-    private static SaveChannelsRequest Request(params ChannelCategory[] categories) =>
-        new() { Version = 0, Content = new ChannelsContent { Categories = categories } };
+    private static SaveChannelsRequest Request(params ChannelCategory[] categories)
+    {
+        return new SaveChannelsRequest { Version = 0, Content = new ChannelsContent { Categories = categories } };
+    }
 }

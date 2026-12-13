@@ -14,5 +14,8 @@ internal sealed class OtherRulesForm : ISectionForm<OtherRulesForm, OtherRulesCo
         return form;
     }
 
-    public OtherRulesContent ToContent() => new() { Items = [.. Items] };
+    public OtherRulesContent ToContent()
+    {
+        return new OtherRulesContent { Items = [.. Items] };
+    }
 }

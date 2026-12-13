@@ -50,7 +50,8 @@ public sealed record Role
     public required string Name { get; init; }
     public required string Description { get; init; }
 
-    [JsonIgnore] public string Slug => Name.Replace(" ", string.Empty).Replace("/", string.Empty).ToLowerInvariant();
+    [JsonIgnore]
+    public string Slug => Name.Replace(" ", string.Empty).Replace("/", string.Empty).ToLowerInvariant();
 }
 
 public sealed record Bot

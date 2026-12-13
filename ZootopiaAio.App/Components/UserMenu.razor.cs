@@ -15,7 +15,10 @@ public partial class UserMenu : ComponentBase
     ];
 
     private bool _open;
-    [EditorRequired] [Parameter] public required ClaimsPrincipal User { get; set; }
+
+    [EditorRequired]
+    [Parameter]
+    public required ClaimsPrincipal User { get; set; }
 
     private RoleStyle? PrimaryRole => RoleStyles.FirstOrDefault(r => User.IsInRole(r.Role));
 

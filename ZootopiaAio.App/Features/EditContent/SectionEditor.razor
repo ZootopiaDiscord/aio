@@ -1,7 +1,8 @@
 @typeparam TForm where TForm : ISectionForm<TForm, TContent>
-@typeparam TContent
 @using System.Text.Json
+@using Refit
 @using ZootopiaAio.Web.Contracts.EditContent
+@typeparam TContent
 @inject ContentEditorClient Client
 @inject IJSRuntime Js
 @* Loads, edits and saves one section. Handles conflicts, server errors and the warning for unsaved changes. *@
@@ -96,7 +97,10 @@
 
     private bool IsDirty => _form is not null && Serialize(_form.ToContent()) != _savedJson;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override Task OnInitializedAsync()
+    {
+        return LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
@@ -110,7 +114,7 @@
             _imageUrls = new Dictionary<string, string>(section.ImageUrls);
             _savedJson = Serialize(section.Content);
         }
-        catch (Refit.ApiExceptionBase)
+        catch (ApiExceptionBase)
         {
             _failure = $"The {SectionName} could not be loaded. Check your connection and reload the page.";
         }
@@ -156,7 +160,7 @@
                     break;
             }
         }
-        catch (Refit.ApiExceptionBase)
+        catch (ApiExceptionBase)
         {
             _failure = "Saving failed. Check your connection and try again.";
         }
@@ -166,7 +170,10 @@
         }
     }
 
-    private void ClearErrors() => _errors = FieldErrors.None;
+    private void ClearErrors()
+    {
+        _errors = FieldErrors.None;
+    }
 
     private async Task ConfirmLeaveAsync(LocationChangingContext context)
     {
@@ -190,7 +197,9 @@
     }
 
     /// <summary>Serialize with the source-generated metadata, which covers every section's content type.</summary>
-    private static string Serialize(TContent content) =>
-        JsonSerializer.Serialize(content, typeof(TContent), EditContentJsonContext.Default);
+    private static string Serialize(TContent content)
+    {
+        return JsonSerializer.Serialize(content, typeof(TContent), EditContentJsonContext.Default);
+    }
 
 }

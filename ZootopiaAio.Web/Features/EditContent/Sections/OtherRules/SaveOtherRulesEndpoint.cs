@@ -14,6 +14,8 @@ public sealed class SaveOtherRulesEndpoint : SaveSectionEndpoint<SaveOtherRulesR
         Group<ModGroup>();
     }
 
-    public override Task HandleAsync(SaveOtherRulesRequest req, CancellationToken ct) =>
-        SaveAsync(req.Version, req.Content, ct);
+    public override Task HandleAsync(SaveOtherRulesRequest req, CancellationToken ct)
+    {
+        return SaveAsync(req.Version, req.Content, ct);
+    }
 }

@@ -15,7 +15,10 @@ internal sealed class ChannelsForm : ISectionForm<ChannelsForm, ChannelsContent>
         return form;
     }
 
-    public ChannelsContent ToContent() => new() { Categories = [.. Categories.Select(c => c.ToCategory())] };
+    public ChannelsContent ToContent()
+    {
+        return new ChannelsContent { Categories = [.. Categories.Select(c => c.ToCategory())] };
+    }
 }
 
 internal sealed class ChannelCategoryForm
@@ -34,12 +37,15 @@ internal sealed class ChannelCategoryForm
         return form;
     }
 
-    public ChannelCategory ToCategory() => new()
+    public ChannelCategory ToCategory()
     {
-        Name = Name,
-        Audience = Audience.ToAudience(),
-        Channels = [.. Channels.Select(c => c.ToChannel())]
-    };
+        return new ChannelCategory
+        {
+            Name = Name,
+            Audience = Audience.ToAudience(),
+            Channels = [.. Channels.Select(c => c.ToChannel())]
+        };
+    }
 }
 
 internal sealed class ChannelForm
@@ -60,13 +66,16 @@ internal sealed class ChannelForm
         return form;
     }
 
-    public Channel ToChannel() => new()
+    public Channel ToChannel()
     {
-        Name = Name,
-        Id = Id,
-        Description = Description,
-        Audience = Audience.ToAudience()
-    };
+        return new Channel
+        {
+            Name = Name,
+            Id = Id,
+            Description = Description,
+            Audience = Audience.ToAudience()
+        };
+    }
 }
 
 /// <summary><see cref="ChannelAudience" /> flags as one bool per checkbox.</summary>
@@ -82,7 +91,9 @@ public sealed class AudienceForm
         Nsfw = audience.HasFlag(ChannelAudience.Nsfw);
     }
 
-    public ChannelAudience ToAudience() =>
-        (Verified ? ChannelAudience.Verified : ChannelAudience.Everyone) |
-        (Nsfw ? ChannelAudience.Nsfw : ChannelAudience.Everyone);
+    public ChannelAudience ToAudience()
+    {
+        return (Verified ? ChannelAudience.Verified : ChannelAudience.Everyone) |
+               (Nsfw ? ChannelAudience.Nsfw : ChannelAudience.Everyone);
+    }
 }

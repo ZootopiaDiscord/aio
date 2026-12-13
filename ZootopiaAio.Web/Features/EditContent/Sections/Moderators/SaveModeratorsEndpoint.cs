@@ -14,6 +14,8 @@ public sealed class SaveModeratorsEndpoint : SaveSectionEndpoint<SaveModeratorsR
         Group<ModGroup>();
     }
 
-    public override Task HandleAsync(SaveModeratorsRequest req, CancellationToken ct) =>
-        SaveAsync(req.Version, req.Content, ct);
+    public override Task HandleAsync(SaveModeratorsRequest req, CancellationToken ct)
+    {
+        return SaveAsync(req.Version, req.Content, ct);
+    }
 }
