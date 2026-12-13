@@ -1,0 +1,48 @@
+@page "/mod/landing-page/bots"
+@using Microsoft.AspNetCore.Authorization
+@using ZootopiaAio.Web.Contracts.EditContent
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+@inject ContentEditorClient Client
+
+<PageTitle>Bots</PageTitle>
+<PageHeader BackHref="mod/landing-page">Bots</PageHeader>
+
+<SectionEditor TForm="BotsForm" TContent="BotsContent" SectionName="bots" Select="c => c.Bots"
+               MarkupHint="@MarkupHints.PlainText"
+               Save="(version, content) => Client.SaveBotsAsync(new SaveBotsRequest { Version = version, Content = content })">
+    @{ var listErrors = context.Errors.For("content.items"); }
+    @if (listErrors.Count > 0)
+    {
+        <ul class="text-sm text-red-600 dark:text-red-400">
+            @foreach (var error in listErrors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+    <ListEditor TItem="BotForm" Items="context.Form.Items" ItemName="bot" NewItem="() => new BotForm()"
+                OnChange="context.OnChange">
+        <ItemTemplate Context="bot">
+            @{ var path = $"content.items[{bot.Index}]"; }
+            <div class="flex flex-wrap gap-2">
+                <div class="flex-1 basis-40 min-w-0">
+                    <TextField Label="Name" @bind-Value="bot.Item.Name" Errors="@context.Errors.For($"{path}.name")"/>
+                </div>
+                <div class="flex-1 basis-40 min-w-0">
+                    <TextField Label="Original Name (optional)" @bind-Value="bot.Item.OriginalName"
+                               Errors="@context.Errors.For($"{path}.originalName")"/>
+                </div>
+            </div>
+            <TextField Label="Description" Multiline="true" @bind-Value="bot.Item.Description"
+                       Errors="@context.Errors.For($"{path}.description")"/>
+        </ItemTemplate>
+        <ItemDetails Context="bot">
+            <fieldset class="flex flex-col gap-1">
+                <legend class="text-sm mb-1">Purposes</legend>
+                <StringListEditor Items="bot.Item.Purposes" ItemName="purpose"
+                                  ErrorsFor="@(i => context.Errors.For($"content.items[{bot.Index}].purposes[{i}]"))"
+                                  OnChange="context.OnChange"/>
+            </fieldset>
+        </ItemDetails>
+    </ListEditor>
+</SectionEditor>
