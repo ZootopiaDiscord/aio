@@ -14,13 +14,7 @@ public sealed class B2Storage(IAmazonS3 s3, string bucket)
 
     public static B2Storage Create(string endpoint, string bucket, string keyId, string applicationKey)
     {
-        var config = new AmazonS3Config
-        {
-            ServiceURL = endpoint,
-
-            RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
-            ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
-        };
+        var config = new AmazonS3Config { ServiceURL = endpoint };
 
         return new B2Storage(new AmazonS3Client(new BasicAWSCredentials(keyId, applicationKey), config), bucket);
     }
