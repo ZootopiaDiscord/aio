@@ -6,7 +6,7 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.Channels;
 /// <summary>
 /// Save the Channels section. Answers 409 when someone else saved it since the mod read it.
 /// </summary>
-public sealed class SaveChannelsEndpoint : SaveSectionEndpoint<SaveChannelsRequest, ChannelsContent>
+public sealed class SaveChannelsEndpoint : SaveSectionEndpoint<SaveChannelsRequest>
 {
     public override void Configure()
     {

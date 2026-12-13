@@ -3,6 +3,7 @@ using ZootopiaAio.Web.Contracts.EditContent;
 
 namespace ZootopiaAio.Web.Tests.EditContent;
 
+[Collection(WebHostCollection.Name)]
 public sealed class GetEditableContentTests(WebHostFixture host) : IClassFixture<WebHostFixture>
 {
     private const string BotsPath = $"{EditContentApi.ContentPath}/{EditContentApi.BotsPath}";

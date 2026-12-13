@@ -6,7 +6,7 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.Roles;
 /// <summary>
 /// Save the Roles section. Answers 409 when someone else saved it since the mod read it.
 /// </summary>
-public sealed class SaveRolesEndpoint : SaveSectionEndpoint<SaveRolesRequest, RolesContent>
+public sealed class SaveRolesEndpoint : SaveSectionEndpoint<SaveRolesRequest>
 {
     public override void Configure()
     {

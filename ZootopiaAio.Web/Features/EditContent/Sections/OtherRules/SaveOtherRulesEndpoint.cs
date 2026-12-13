@@ -6,7 +6,7 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.OtherRules;
 /// <summary>
 /// Save the Other rules section. Answers 409 when someone else saved it since the mod read it.
 /// </summary>
-public sealed class SaveOtherRulesEndpoint : SaveSectionEndpoint<SaveOtherRulesRequest, OtherRulesContent>
+public sealed class SaveOtherRulesEndpoint : SaveSectionEndpoint<SaveOtherRulesRequest>
 {
     public override void Configure()
     {

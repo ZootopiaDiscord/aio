@@ -6,7 +6,7 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.Bots;
 /// <summary>
 /// Save the Bots section. Answers 409 when someone else saved it since the mod read it.
 /// </summary>
-public sealed class SaveBotsEndpoint : SaveSectionEndpoint<SaveBotsRequest, BotsContent>
+public sealed class SaveBotsEndpoint : SaveSectionEndpoint<SaveBotsRequest>
 {
     public override void Configure()
     {

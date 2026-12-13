@@ -6,7 +6,7 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.Moderators;
 /// <summary>
 /// Save the Moderators section. Answers 409 when someone else saved it since the mod read it.
 /// </summary>
-public sealed class SaveModeratorsEndpoint : SaveSectionEndpoint<SaveModeratorsRequest, ModeratorsContent>
+public sealed class SaveModeratorsEndpoint : SaveSectionEndpoint<SaveModeratorsRequest>
 {
     public override void Configure()
     {

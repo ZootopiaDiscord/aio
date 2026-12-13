@@ -5,18 +5,19 @@ using ZootopiaAio.Web.Contracts.EditContent;
 namespace ZootopiaAio.Web.Features.EditContent.SaveSection;
 
 /// <summary>
-/// Base of every section's save endpoint, so all sections answer a save the same way.
+/// Base of every endpoint that saves a section, restores included, so all of them answer a save the same way.
 /// </summary>
-public abstract class SaveSectionEndpoint<TRequest, TContent> : Endpoint<TRequest, SaveSectionResponse>
+public abstract class SaveSectionEndpoint<TRequest> : Endpoint<TRequest, SaveSectionResponse>
     where TRequest : notnull
 {
     /// <summary>
     /// Save <paramref name="content" /> and answer with the section's new version. Answer 409 when someone else
     /// saved the section since <paramref name="version" />.
     /// </summary>
-    protected async Task SaveAsync(int version, TContent content, CancellationToken ct)
+    /// <param name="restoredFromId">The audit entry whose content is restored, or <c>null</c> for an ordinary save.</param>
+    protected async Task SaveAsync<TContent>(int version, TContent content, CancellationToken ct, long? restoredFromId = null)
     {
-        var command = new SaveSectionCommand<TContent>(version, content, ChangedBy.FromUser(User));
+        var command = new SaveSectionCommand<TContent>(version, content, ChangedBy.FromUser(User), restoredFromId);
 
         // A switch expression, so an outcome added to SaveSectionResult cannot be left unanswered.
         await (await command.ExecuteAsync(ct) switch

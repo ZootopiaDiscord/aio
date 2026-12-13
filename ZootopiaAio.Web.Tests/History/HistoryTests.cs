@@ -7,10 +7,13 @@ using ZootopiaAio.Web.Tests.EditContent;
 
 namespace ZootopiaAio.Web.Tests.History;
 
+[Collection(WebHostCollection.Name)]
 public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFixture>
 {
     private const string ChangesPath = $"{EditContentApi.ContentPath}/{HistoryApi.ChangesPath}";
     private const string RolesPath = $"{EditContentApi.ContentPath}/{EditContentApi.RolesPath}";
+    private const string OtherRulesPath = $"{EditContentApi.ContentPath}/{EditContentApi.OtherRulesPath}";
+    private const string ZpdRulesPath = $"{EditContentApi.ContentPath}/{EditContentApi.ZpdRulesPath}";
 
     [Fact]
     public async Task GetChange_FirstAndSecondEntry_ComparesWithEmptySectionAndThenWithFirstEntry()
@@ -49,6 +52,106 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
         var response = await host.Client.GetAsync($"{ChangesPath}/999999", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RestoreChange_OlderEntry_SavesItsContentAsNewEntry()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var version = await SaveOtherRulesAsync((await ReadContentAsync(ct)).OtherRules.Version, "First", ct);
+        version = await SaveOtherRulesAsync(version, "Second", ct);
+        var first = (await ListAsync($"{ChangesPath}?section={ContentSection.OtherRules}", ct)).Items[1];
+
+        var response = await RestoreAsync(first.Id, version, ct);
+        response.EnsureSuccessStatusCode();
+        var restored = await response.Content.ReadFromJsonAsync(EditContentJsonContext.Default.SaveSectionResponse, ct);
+        Assert.Equal(version + 1, restored!.Version);
+
+        var page = await ListAsync($"{ChangesPath}?section={ContentSection.OtherRules}", ct);
+        Assert.Equal(3, page.TotalCount);
+        Assert.Equal(first.Id, page.Items[0].RestoredFromId);
+
+        var newest = await GetAsync(page.Items[0].Id, ct);
+        Assert.Equal((await GetAsync(first.Id, ct)).Content.GetRawText(), newest.Content.GetRawText());
+        Assert.Equal(["First"], (await ReadContentAsync(ct)).OtherRules.Content.Items);
+    }
+
+    [Fact]
+    public async Task RestoreChange_StaleVersion_ReturnsConflict()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var staleVersion = (await ReadContentAsync(ct)).ZpdRules.Version;
+        var version = await SaveZpdRulesAsync(staleVersion, "First", ct);
+        await SaveZpdRulesAsync(version, "Second", ct);
+        var first = (await ListAsync($"{ChangesPath}?section={ContentSection.ZpdRules}", ct)).Items[1];
+
+        var response = await RestoreAsync(first.Id, staleVersion, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(2, (await ListAsync($"{ChangesPath}?section={ContentSection.ZpdRules}", ct)).TotalCount);
+    }
+
+    [Fact]
+    public async Task RestoreChange_UnknownId_ReturnsNotFound()
+    {
+        var response = await RestoreAsync(999999, 0, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> RestoreAsync(long id, int version, CancellationToken ct)
+    {
+        return host.Client.PostAsJsonAsync(
+            $"{ChangesPath}/{id}/restore",
+            new RestoreChangeRequest { Version = version },
+            HistoryJsonContext.Default.RestoreChangeRequest,
+            ct);
+    }
+
+    private async Task<int> SaveOtherRulesAsync(int version, string text, CancellationToken ct)
+    {
+        var response = await host.Client.PutAsJsonAsync(
+            OtherRulesPath,
+            new SaveOtherRulesRequest
+            {
+                Version = version,
+                Content = new OtherRulesContent { Items = [text] }
+            },
+            EditContentJsonContext.Default.SaveOtherRulesRequest,
+            ct);
+
+        return await ReadVersionAsync(response, ct);
+    }
+
+    private async Task<int> SaveZpdRulesAsync(int version, string text, CancellationToken ct)
+    {
+        var response = await host.Client.PutAsJsonAsync(
+            ZpdRulesPath,
+            new SaveZpdRulesRequest
+            {
+                Version = version,
+                Content = new ZpdRulesContent { Items = [new RuleItem { Text = text }] }
+            },
+            EditContentJsonContext.Default.SaveZpdRulesRequest,
+            ct);
+
+        return await ReadVersionAsync(response, ct);
+    }
+
+    private static async Task<int> ReadVersionAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        response.EnsureSuccessStatusCode();
+        var saved = await response.Content.ReadFromJsonAsync(EditContentJsonContext.Default.SaveSectionResponse, ct);
+        return saved!.Version;
+    }
+
+    private async Task<EditableContent> ReadContentAsync(CancellationToken ct)
+    {
+        return (await host.Client.GetFromJsonAsync(
+            EditContentApi.ContentPath, EditContentJsonContext.Default.EditableContent, ct))!;
     }
 
     private async Task<int> SaveRolesAsync(int version, string name, CancellationToken ct)

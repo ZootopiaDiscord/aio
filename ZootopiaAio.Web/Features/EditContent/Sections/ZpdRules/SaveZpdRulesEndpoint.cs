@@ -6,7 +6,7 @@ namespace ZootopiaAio.Web.Features.EditContent.Sections.ZpdRules;
 /// <summary>
 /// Save the ZPD rules section. Answers 409 when someone else saved it since the mod read it.
 /// </summary>
-public sealed class SaveZpdRulesEndpoint : SaveSectionEndpoint<SaveZpdRulesRequest, ZpdRulesContent>
+public sealed class SaveZpdRulesEndpoint : SaveSectionEndpoint<SaveZpdRulesRequest>
 {
     public override void Configure()
     {

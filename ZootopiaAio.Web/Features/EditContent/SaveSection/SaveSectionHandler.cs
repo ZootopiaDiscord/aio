@@ -56,7 +56,8 @@ public sealed class SaveSectionHandler<TContent>(SiteContentDbContext db, ISecti
             ChangedByName = command.ChangedBy.Name,
             ChangedAt = DateTimeOffset.UtcNow,
             Content = newJson,
-            SchemaVersion = store.SchemaVersion
+            SchemaVersion = store.SchemaVersion,
+            RestoredFromId = command.RestoredFromId
         });
 
         await db.SaveChangesAsync(ct);

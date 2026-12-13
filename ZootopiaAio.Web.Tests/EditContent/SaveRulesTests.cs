@@ -4,6 +4,7 @@ using ZootopiaAio.Web.Contracts.Landing;
 
 namespace ZootopiaAio.Web.Tests.EditContent;
 
+[Collection(WebHostCollection.Name)]
 public sealed class SaveRulesTests(WebHostFixture host) : IClassFixture<WebHostFixture>
 {
     private const string RulesPath = $"{EditContentApi.ContentPath}/{EditContentApi.RulesPath}";

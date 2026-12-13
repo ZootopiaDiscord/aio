@@ -10,4 +10,5 @@ namespace ZootopiaAio.Web.Contracts.History;
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ChangesPage))]
 [JsonSerializable(typeof(ChangeDetail))]
+[JsonSerializable(typeof(RestoreChangeRequest))]
 public sealed partial class HistoryJsonContext : JsonSerializerContext;
