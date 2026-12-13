@@ -33,15 +33,15 @@ public sealed class SaveBotsValidator : Validator<SaveBotsRequest>
     {
         public BotValidator()
         {
-            RuleFor(b => b.Name).NotEmpty().NoTags();
+            RuleFor(b => b.Name).NotEmpty().PlainText();
 
             // Optional: the landing page leaves it out when empty.
-            RuleFor(b => b.OriginalName).NotNull().NoTags();
+            RuleFor(b => b.OriginalName).NotNull().PlainText();
 
             RuleFor(b => b.ImageKey).ImageKeyIn(ImageFolder);
             RuleFor(b => b.Purposes).NotNull();
-            RuleForEach(b => b.Purposes).NotEmpty().NoTags();
-            RuleFor(b => b.Description).NotEmpty().NoTags();
+            RuleForEach(b => b.Purposes).NotEmpty().PlainText();
+            RuleFor(b => b.Description).NotEmpty().PlainText();
         }
     }
 }

@@ -35,7 +35,7 @@ public sealed class SaveRolesValidator : Validator<SaveRolesRequest>
     {
         public RoleValidator()
         {
-            RuleFor(r => r.Name).NotEmpty().NoTags();
+            RuleFor(r => r.Name).NotEmpty().PlainText();
             RuleFor(r => r.Description).NotEmpty().OnlyAllowedTags();
         }
     }

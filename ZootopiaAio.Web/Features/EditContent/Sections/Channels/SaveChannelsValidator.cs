@@ -34,7 +34,7 @@ public sealed class SaveChannelsValidator : Validator<SaveChannelsRequest>
     {
         public ChannelCategoryValidator()
         {
-            RuleFor(c => c.Name).NotEmpty().NoTags();
+            RuleFor(c => c.Name).NotEmpty().PlainText();
             RuleFor(c => c.Audience).IsInEnum();
             RuleFor(c => c.Channels).NotNull();
             RuleForEach(c => c.Channels).NotNull().SetValidator(new ChannelValidator());
@@ -45,12 +45,12 @@ public sealed class SaveChannelsValidator : Validator<SaveChannelsRequest>
     {
         public ChannelValidator()
         {
-            RuleFor(c => c.Name).NotEmpty().NoTags();
+            RuleFor(c => c.Name).NotEmpty().PlainText();
             RuleFor(c => c.Id)
                 .NotEmpty()
                 .Matches("^[0-9]{17,20}$")
                 .WithMessage("Must be a Discord channel ID: 17 to 20 digits.");
-            RuleFor(c => c.Description).NotEmpty().NoTags();
+            RuleFor(c => c.Description).NotEmpty().PlainText();
             RuleFor(c => c.Audience).IsInEnum();
         }
     }

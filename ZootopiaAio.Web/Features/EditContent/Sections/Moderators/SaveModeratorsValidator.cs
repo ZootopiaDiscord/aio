@@ -33,7 +33,7 @@ public sealed class SaveModeratorsValidator : Validator<SaveModeratorsRequest>
     {
         public ModeratorValidator()
         {
-            RuleFor(m => m.Name).NotEmpty().NoTags();
+            RuleFor(m => m.Name).NotEmpty().PlainText();
             RuleFor(m => m.DiscordId)
                 .NotEmpty()
                 .Matches("^[0-9]{17,20}$")

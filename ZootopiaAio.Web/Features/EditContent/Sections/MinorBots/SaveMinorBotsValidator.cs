@@ -33,9 +33,9 @@ public sealed class SaveMinorBotsValidator : Validator<SaveMinorBotsRequest>
     {
         public MinorBotValidator()
         {
-            RuleFor(b => b.Name).NotEmpty().NoTags();
+            RuleFor(b => b.Name).NotEmpty().PlainText();
             RuleFor(b => b.ImageKey).ImageKeyIn(ImageFolder);
-            RuleFor(b => b.Description).NotEmpty().NoTags();
+            RuleFor(b => b.Description).NotEmpty().PlainText();
         }
     }
 }

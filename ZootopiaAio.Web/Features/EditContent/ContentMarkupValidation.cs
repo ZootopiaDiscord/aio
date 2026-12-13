@@ -24,16 +24,15 @@ internal static class ContentMarkupValidation
             if (disallowed.Count > 0)
             {
                 context.AddFailure(
-                    $"Contains tags that are not allowed: {string.Join(", ", disallowed)}. " +
-                    "Only <channel>…</>, <command>…</> and <u>…</u> are allowed.");
+                    $"Contains tags that are not allowed: {string.Join(", ", disallowed)}. Only <channel>…</>, <command>…</> and <u>…</u> are allowed.");
             }
         });
 
         /// <summary>
-        /// Reject text with any tag, for fields the landing page shows as plain text. Such a tag would show as
-        /// text, so the mod gets a clear error instead.
+        /// Reject text with any tag or line break, for fields the landing page shows as plain text. Such a tag would
+        /// show as text and a line break as a space, so the mod gets a clear error instead.
         /// </summary>
-        public IRuleBuilderOptionsConditions<T, string> NoTags() => rule.Custom((text, context) =>
+        public IRuleBuilderOptionsConditions<T, string> PlainText() => rule.Custom((text, context) =>
         {
             // A missing text is reported by the rule's own NotEmpty or NotNull check.
             if (text is null)
@@ -46,6 +45,11 @@ internal static class ContentMarkupValidation
             if (tags.Count > 0)
             {
                 context.AddFailure($"Contains tags, which are not allowed here: {string.Join(", ", tags)}.");
+            }
+
+            if (ContentMarkup.HasLineBreak(text))
+            {
+                context.AddFailure("Contains line breaks, which are not allowed here. Write it on one line.");
             }
         });
     }

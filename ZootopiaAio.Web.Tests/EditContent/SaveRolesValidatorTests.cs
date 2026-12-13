@@ -35,6 +35,23 @@ public sealed class SaveRolesValidatorTests
     }
 
     [Fact]
+    public void Validate_LineBreakInName_IsInvalid()
+    {
+        var result = _validator.Validate(Request(Role("Night\nhowler", "Likes the night.")));
+
+        Assert.Contains(result.Errors, e => e.ErrorMessage.Contains("line breaks"));
+    }
+
+    [Fact]
+    public void Validate_LineBreaksAndBulletsInDescription_IsValid()
+    {
+        var result = _validator.Validate(Request(
+            Role("Event Groups", "Currently these are:\n- <command>movie-night</>\n- <command>party-games</>")));
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
     public void Validate_ScriptInDescription_IsInvalid()
     {
         var result = _validator.Validate(Request(Role("Weeb", "<script>alert(1)</script>")));

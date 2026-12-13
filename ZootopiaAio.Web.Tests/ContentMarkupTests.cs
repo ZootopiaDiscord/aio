@@ -94,4 +94,46 @@ public class ContentMarkupTests
 
         Assert.Equal(["<channel>", "</>", "<u>", "</u>", "<b>", "</b>"], tags);
     }
+
+    [Fact]
+    public void ToHtml_TurnsLineBreaksIntoBr()
+    {
+        var html = ContentMarkup.ToHtml("One\r\nTwo\n\nThree").Value;
+
+        Assert.Equal("One<br>Two<br><br>Three", html);
+    }
+
+    [Fact]
+    public void ToHtml_TurnsDashLinesIntoOneList()
+    {
+        var html = ContentMarkup.ToHtml("Events:\n- <command>movie-night</>\n  - party-games\nHave fun!").Value;
+
+        Assert.Equal(
+            """Events:<ul><li><span class="command">movie-night</span></li><li>party-games</li></ul>Have fun!""",
+            html);
+    }
+
+    [Fact]
+    public void ToHtml_KeepsDashWithoutSpaceAsText()
+    {
+        var html = ContentMarkup.ToHtml("-5 degrees\n--").Value;
+
+        Assert.Equal("-5 degrees<br>--", html);
+    }
+
+    [Fact]
+    public void ToHtml_EncodesTagsInListItems()
+    {
+        var html = ContentMarkup.ToHtml("- <script>alert(1)</script>").Value;
+
+        Assert.Equal("<ul><li>&lt;script&gt;alert(1)&lt;/script&gt;</li></ul>", html);
+    }
+
+    [Fact]
+    public void HasLineBreak_FindsBothLineEndings()
+    {
+        Assert.True(ContentMarkup.HasLineBreak("a\nb"));
+        Assert.True(ContentMarkup.HasLineBreak("a\rb"));
+        Assert.False(ContentMarkup.HasLineBreak("a b"));
+    }
 }
