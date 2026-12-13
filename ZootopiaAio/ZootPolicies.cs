@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using ZootopiaAio.Web.Features.EditContent;
 
@@ -14,7 +15,10 @@ internal static class ZootPolicies
         /// </summary>
         public void AddZootPolicies()
         {
-            options.AddPolicy(ModGroup.Policy, policy => policy.RequireRole(ModRole));
+            // Naming the cookie scheme makes its events answer 401/403 under /bff instead of starting an OIDC login.
+            options.AddPolicy(ModGroup.Policy, policy => policy
+                .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+                .RequireRole(ModRole));
         }
     }
 }
