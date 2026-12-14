@@ -6,7 +6,7 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["global.json", "./"]
+COPY ["global.json", "Directory.Build.props", "./"]
 COPY ["ZootopiaAio/ZootopiaAio.csproj", "ZootopiaAio/"]
 COPY ["ZootopiaAio.Bot/ZootopiaAio.Bot.csproj", "ZootopiaAio.Bot/"]
 COPY ["ZootopiaAio.Web/ZootopiaAio.Web.csproj", "ZootopiaAio.Web/"]

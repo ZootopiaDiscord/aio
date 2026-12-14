@@ -2,7 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-COPY ["global.json", "./"]
+COPY ["global.json", "Directory.Build.props", "./"]
 COPY ["ZootopiaAio.App/ZootopiaAio.App.csproj", "ZootopiaAio.App/"]
 COPY ["ZootopiaAio.Web.Contracts/ZootopiaAio.Web.Contracts.csproj", "ZootopiaAio.Web.Contracts/"]
 RUN dotnet restore "ZootopiaAio.App/ZootopiaAio.App.csproj"
