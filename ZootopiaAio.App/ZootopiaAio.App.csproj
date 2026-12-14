@@ -19,6 +19,18 @@
 
     <Import Project="Tailwind.targets"/>
 
+    <!-- The update banner reads the deployed version from this file. service-worker.published.js excludes it from caching. -->
+    <Target Name="WriteVersionFile" BeforeTargets="BeforeBuild" DependsOnTargets="GetAssemblyVersion"
+            Condition="'$(DesignTimeBuild)' != 'true'">
+        <WriteLinesToFile File="wwwroot/version.txt"
+                          Lines="$([System.Version]::Parse('$(AssemblyVersion)').ToString(3))"
+                          Overwrite="true"
+                          WriteOnlyWhenDifferent="true"/>
+        <ItemGroup>
+            <Content Include="wwwroot/version.txt" Exclude="@(Content)"/>
+        </ItemGroup>
+    </Target>
+
     <ItemGroup>
         <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js"/>
     </ItemGroup>

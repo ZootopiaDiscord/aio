@@ -32,7 +32,8 @@
     <span class="dismiss">🗙</span>
 </div>
 <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
-<script>navigator.serviceWorker.register('service-worker.js', {updateViaCache: 'none'});</script>
+<!-- Same specifier as the import in UpdateBar.razor, so both share one module instance -->
+<script type="module">import './js/update.js';</script>
 </body>
 
 </html>

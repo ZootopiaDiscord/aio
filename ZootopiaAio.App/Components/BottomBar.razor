@@ -1,0 +1,12 @@
+@* Nav bar and update bar share one grid cell, so the update bar takes the nav bar's place *@
+<div class="fixed inset-x-0 bottom-0 h-(--nav-h) grid grid-rows-1 justify-items-center px-2 pt-2 pb-(--nav-bottom)
+            *:col-start-1 *:row-start-1">
+    <NavBar Hidden="@_updating"/>
+    <UpdateBar VisibleChanged="@(visible => _updating = visible)"/>
+</div>
+
+@code {
+
+    private bool _updating;
+
+}

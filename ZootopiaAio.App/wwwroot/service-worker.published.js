@@ -5,11 +5,17 @@ self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall(event)));
 self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
 self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
+self.addEventListener('message', event => {
+    if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
+// Download progress from 0 to 1, shown by js/update.js
+const progress = new BroadcastChannel('update-progress');
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
 const offlineAssetsInclude = [/\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/];
-const offlineAssetsExclude = [/^service-worker\.js$/];
+const offlineAssetsExclude = [/^service-worker\.js$/, /^version\.txt$/];
 
 // Paths the BFF owns, which must always reach the network. /login and the OIDC callbacks are document navigations,
 // and onFetch below answers those from the cached index.html.
@@ -30,7 +36,14 @@ async function onInstall(event) {
         .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
         .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
         .map(asset => new Request(asset.url, {integrity: asset.hash, cache: 'no-cache'}));
-    await caches.open(cacheName).then(cache => cache.addAll(assetsRequests));
+    const cache = await caches.open(cacheName);
+    let done = 0;
+    await Promise.all(assetsRequests.map(async request => {
+        const response = await fetch(request);
+        if (!response.ok) throw new Error(`Service worker: ${request.url} answered ${response.status}`);
+        await cache.put(request, response);
+        progress.postMessage(++done / assetsRequests.length);
+    }));
 }
 
 async function onActivate(event) {
