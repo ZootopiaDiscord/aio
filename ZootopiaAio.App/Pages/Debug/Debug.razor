@@ -1,0 +1,10 @@
+@page "/debug"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
+
+<PageTitle>Debug</PageTitle>
+<PageHeader>Debug</PageHeader>
+
+<NavList Label="Debug">
+    <NavListItem Href="debug/claims">Claims</NavListItem>
+</NavList>

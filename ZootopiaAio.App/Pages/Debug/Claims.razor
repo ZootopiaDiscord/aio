@@ -1,10 +1,10 @@
 ﻿@page "/debug/claims"
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize]
+@attribute [Authorize(Policy = ZootPolicies.Mod)]
 
 <PageTitle>Claims</PageTitle>
-<PageHeader BackHref="">Claims</PageHeader>
+<PageHeader BackHref="debug">Claims</PageHeader>
 
 <AuthorizeView>
     <QuickGrid Items="@DisplayClaims(context.User).AsQueryable()">
