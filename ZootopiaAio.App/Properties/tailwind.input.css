@@ -60,25 +60,3 @@
         --nav-h: calc(--spacing(18) + var(--nav-bottom));
     }
 }
-
-/* iOS 27 blurs the top of installed PWAs unless a solid fixed element covers it */
-@layer base {
-    .ios-status-strip {
-        display: none;
-    }
-
-    @supports (-webkit-touch-callout: none) {
-        @media (display-mode: standalone) {
-            .ios-status-strip {
-                display: block;
-                position: fixed;
-                inset: 0 0 auto 0;
-                /* Over 10px, so WebKit reads the colour from CSS instead of sampling pixels */
-                height: max(env(safe-area-inset-top), 11px);
-                background: var(--color-surface);
-                pointer-events: none;
-                z-index: 100;
-            }
-        }
-    }
-}
