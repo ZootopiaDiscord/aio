@@ -1,3 +1,5 @@
+using FastEndpoints;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Contracts.History;
@@ -5,12 +7,21 @@ using ZootopiaAio.Web.Data;
 using ZootopiaAio.Web.Data.Entities;
 using ZootopiaAio.Web.Features.EditContent;
 using ZootopiaAio.Web.Features.EditContent.SaveSection;
+using ZootopiaAio.Web.Features.EditContent.Sections.Bots;
+using ZootopiaAio.Web.Features.EditContent.Sections.Channels;
+using ZootopiaAio.Web.Features.EditContent.Sections.MinorBots;
+using ZootopiaAio.Web.Features.EditContent.Sections.Moderators;
+using ZootopiaAio.Web.Features.EditContent.Sections.OtherRules;
+using ZootopiaAio.Web.Features.EditContent.Sections.Roles;
+using ZootopiaAio.Web.Features.EditContent.Sections.Rules;
+using ZootopiaAio.Web.Features.EditContent.Sections.ZpdRules;
 
 namespace ZootopiaAio.Web.Features.History;
 
 /// <summary>
 /// Save an audit entry's content as a new change of its section, read through <see cref="SnapshotReader" />.
-/// Answers 409 when someone else saved the section since the mod read it.
+/// Answers 400 when the content breaks the section's current rules, and 409 when someone else saved the section
+/// since the mod read it.
 /// </summary>
 public sealed class RestoreChangeEndpoint(SiteContentDbContext db) : SaveSectionEndpoint<RestoreChangeRequest>
 {
@@ -33,20 +44,32 @@ public sealed class RestoreChangeEndpoint(SiteContentDbContext db) : SaveSection
 
         await (entry.Section switch
         {
-            ContentSection.Rules => RestoreAsync<RulesContent>(entry, req.Version, ct),
-            ContentSection.OtherRules => RestoreAsync<OtherRulesContent>(entry, req.Version, ct),
-            ContentSection.ZpdRules => RestoreAsync<ZpdRulesContent>(entry, req.Version, ct),
-            ContentSection.Channels => RestoreAsync<ChannelsContent>(entry, req.Version, ct),
-            ContentSection.Roles => RestoreAsync<RolesContent>(entry, req.Version, ct),
-            ContentSection.Bots => RestoreAsync<BotsContent>(entry, req.Version, ct),
-            ContentSection.MinorBots => RestoreAsync<MinorBotsContent>(entry, req.Version, ct),
-            ContentSection.Moderators => RestoreAsync<ModeratorsContent>(entry, req.Version, ct),
+            ContentSection.Rules => RestoreAsync(entry, req.Version, new RulesContentValidator(), ct),
+            ContentSection.OtherRules => RestoreAsync(entry, req.Version, new OtherRulesContentValidator(), ct),
+            ContentSection.ZpdRules => RestoreAsync(entry, req.Version, new ZpdRulesContentValidator(), ct),
+            ContentSection.Channels => RestoreAsync(entry, req.Version, new ChannelsContentValidator(), ct),
+            ContentSection.Roles => RestoreAsync(entry, req.Version, new RolesContentValidator(), ct),
+            ContentSection.Bots => RestoreAsync(entry, req.Version, new BotsContentValidator(), ct),
+            ContentSection.MinorBots => RestoreAsync(entry, req.Version, new MinorBotsContentValidator(), ct),
+            ContentSection.Moderators => RestoreAsync(entry, req.Version, new ModeratorsContentValidator(), ct),
             _ => throw new InvalidOperationException($"Audit entry {entry.Id} has the unknown section {entry.Section}.")
         });
     }
 
-    private Task RestoreAsync<TContent>(ContentChange entry, int version, CancellationToken ct)
+    // Rules may have tightened since the entry was saved, so its content is checked like a new save.
+    private async Task RestoreAsync<TContent>(ContentChange entry, int version, IValidator<TContent> validator,
+        CancellationToken ct)
     {
-        return SaveAsync(version, SnapshotReader.Read<TContent>(entry), ct, entry.Id);
+        var content = SnapshotReader.Read<TContent>(entry);
+        var validation = await validator.ValidateAsync(content, ct);
+
+        if (!validation.IsValid)
+        {
+            validation.Errors.ForEach(AddError);
+            await Send.ErrorsAsync(cancellation: ct);
+            return;
+        }
+
+        await SaveAsync(version, content, ct, entry.Id);
     }
 }

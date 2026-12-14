@@ -25,6 +25,9 @@ public sealed class WebHostFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
+    /// <summary>The host's services, for tests that must write to the database directly.</summary>
+    public IServiceProvider Services => _app?.Services ?? throw new InvalidOperationException("The host has not started.");
+
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();

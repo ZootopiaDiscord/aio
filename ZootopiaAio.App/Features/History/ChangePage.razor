@@ -4,6 +4,7 @@
 @using System.Text.Encodings.Web
 @using System.Text.Json
 @using Refit
+@using ZootopiaAio.App.Features.EditContent
 @using ZootopiaAio.Web.Contracts.History
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = ZootPolicies.Mod)]
 @inject IHistoryApi Api
@@ -25,6 +26,19 @@
             {
                 <p>Someone else changed @_detail?.Change.Section.DisplayName after this page loaded. Nothing was restored.</p>
                 <button type="button" class="underline cursor-pointer" @onclick="LoadAsync">Reload</button>
+            }
+            @if (_invalid is not null)
+            {
+                <p>
+                    This version breaks rules added since it was saved, so it cannot be restored. Change
+                    @_detail?.Change.Section.DisplayName in its editor instead.
+                </p>
+                <ul>
+                    @foreach (var error in _invalid)
+                    {
+                        <li><code class="text-sm">@error.Name</code>: @error.Reason</li>
+                    }
+                </ul>
             }
         </div>
         <div role="status">
@@ -142,6 +156,10 @@
     private bool _split;
     private string? _failure;
     private bool _conflict;
+
+    /// <summary>The server's reasons the last restore broke the section's current rules.</summary>
+    private IReadOnlyList<FieldError>? _invalid;
+
     private bool _restoring;
 
     /// <summary>Whether the last restore found the content already live.</summary>
@@ -185,6 +203,7 @@
         _detail = null;
         _failure = null;
         _conflict = false;
+        _invalid = null;
         _unchanged = false;
         var load = ++_loadId;
 
@@ -238,6 +257,7 @@
         _restoring = true;
         _failure = null;
         _conflict = false;
+        _invalid = null;
         _unchanged = false;
 
         try
@@ -256,6 +276,9 @@
                     break;
                 case { StatusCode: HttpStatusCode.Conflict }:
                     _conflict = true;
+                    break;
+                case { StatusCode: HttpStatusCode.BadRequest } when response.HasResponseError(out var error):
+                    _invalid = (await error.GetContentAsAsync<ProblemDetailsBody>())?.Errors ?? [];
                     break;
                 default:
                     _failure = RestoreFailed;

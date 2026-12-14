@@ -1,9 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using ZootopiaAio.Web.Contracts.EditContent;
 using ZootopiaAio.Web.Contracts.History;
 using ZootopiaAio.Web.Contracts.Landing;
+using ZootopiaAio.Web.Data;
 using ZootopiaAio.Web.Tests.EditContent;
+using ContentChange = ZootopiaAio.Web.Data.Entities.ContentChange;
 
 namespace ZootopiaAio.Web.Tests.History;
 
@@ -120,11 +124,52 @@ public sealed class HistoryTests(WebHostFixture host) : IClassFixture<WebHostFix
     }
 
     [Fact]
+    public async Task RestoreChange_EntryBreaksCurrentRules_ReturnsValidationProblem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        // A bot without an image, as saved before images became required.
+        var entryId = await AddBotsEntryAsync(
+            new BotsContent { Items = [new Contracts.EditContent.Bot { Name = "Gazelle", Purposes = [], Description = "Sings." }] }, ct);
+        var content = await ReadContentAsync(ct);
+        var entries = (await ListAsync($"{ChangesPath}?section={ContentSection.Bots}", ct)).TotalCount;
+
+        var response = await RestoreAsync(entryId, content.Bots.Version, ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Upload an image.", await response.Content.ReadAsStringAsync(ct));
+        Assert.Equal(content.Bots.Version, (await ReadContentAsync(ct)).Bots.Version);
+        Assert.Equal(entries, (await ListAsync($"{ChangesPath}?section={ContentSection.Bots}", ct)).TotalCount);
+    }
+
+    [Fact]
     public async Task RestoreChange_UnknownId_ReturnsNotFound()
     {
         var response = await RestoreAsync(999999, 0, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    /// <summary>Write a Bots audit entry directly, as an older build could have, without changing the section.</summary>
+    private async Task<long> AddBotsEntryAsync(BotsContent content, CancellationToken ct)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SiteContentDbContext>();
+
+        var entry = new ContentChange
+        {
+            Section = ContentSection.Bots,
+            ChangedBySub = "older-build",
+            ChangedByName = "Older Build",
+            ChangedAt = DateTimeOffset.UtcNow,
+            Content = JsonSerializer.Serialize(content, EditContentJsonContext.Default.BotsContent),
+            SchemaVersion = BotsContent.SchemaVersion
+        };
+        db.ContentChanges.Add(entry);
+        await db.SaveChangesAsync(ct);
+
+        return entry.Id;
     }
 
     private Task<HttpResponseMessage> RestoreAsync(long id, int version, CancellationToken ct)
