@@ -15,26 +15,17 @@ permissions:
   packages: write
 
 jobs:
-  build:
-    name: build (${{ matrix.name }})
+  test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: true
       matrix:
         include:
           - name: aio
-            image: ${{ github.event.repository.name }}
-            dockerfile: ZootopiaAio/Dockerfile.CI
-            test: ZootopiaAio.Web.Tests/ZootopiaAio.Web.Tests.csproj
-            publish: |
-              dotnet publish ZootopiaAio/ZootopiaAio.csproj -c Release -r linux-x64 -o publish/amd64 /p:UseAppHost=false
-              dotnet publish ZootopiaAio/ZootopiaAio.csproj -c Release -r linux-arm64 -o publish/arm64 /p:UseAppHost=false
+            project: ZootopiaAio.Web.Tests/ZootopiaAio.Web.Tests.csproj
           - name: app
-            image: ${{ github.event.repository.name }}/app
-            dockerfile: ZootopiaAio.App/Dockerfile.CI
-            test: ZootopiaAio.App.Tests/ZootopiaAio.App.Tests.csproj
-            publish: |
-              dotnet publish ZootopiaAio.App/ZootopiaAio.App.csproj -c Release -p:PublishBlazorGateway=true -o publish/app
+            project: ZootopiaAio.App.Tests/ZootopiaAio.App.Tests.csproj
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +40,39 @@ jobs:
           cache-dependency-path: '**/*.csproj'
 
       - name: Test
-        run: dotnet test --project ${{ matrix.test }} -c Release
+        run: dotnet test --project ${{ matrix.project }} -c Release
+
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ubuntu-26.04
+    needs: test
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: aio
+            image: ${{ github.event.repository.name }}
+            dockerfile: ZootopiaAio/Dockerfile.CI
+            publish: |
+              dotnet publish ZootopiaAio/ZootopiaAio.csproj -c Release -r linux-x64 -o publish/amd64 /p:UseAppHost=false
+              dotnet publish ZootopiaAio/ZootopiaAio.csproj -c Release -r linux-arm64 -o publish/arm64 /p:UseAppHost=false
+          - name: app
+            image: ${{ github.event.repository.name }}/app
+            dockerfile: ZootopiaAio.App/Dockerfile.CI
+            publish: |
+              dotnet publish ZootopiaAio.App/ZootopiaAio.App.csproj -c Release -p:PublishBlazorGateway=true -o publish/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+          cache: true
+          cache-dependency-path: '**/*.csproj'
 
       - name: Publish
         run: ${{ matrix.publish }}
