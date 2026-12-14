@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
     <configuration default="false" name="App Watch" type="ShConfigurationType">
         <option name="SCRIPT_TEXT"
-                value="trap 'kill 0' EXIT; dotnet msbuild -t:TailwindWatch -nologo &amp; DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER=1 dotnet watch -lp https"/>
+                value="dotnet msbuild -t:TailwindInstall -nologo || exit 1; trap 'kill 0' EXIT; dotnet msbuild -t:TailwindWatch -nologo &amp; DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER=1 dotnet watch -lp https"/>
         <option name="INDEPENDENT_SCRIPT_PATH" value="true"/>
         <option name="SCRIPT_PATH" value=""/>
         <option name="SCRIPT_OPTIONS" value=""/>
