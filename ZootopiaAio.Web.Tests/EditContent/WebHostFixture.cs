@@ -32,7 +32,7 @@ public sealed class WebHostFixture : IAsyncLifetime
     {
         await _postgres.StartAsync();
 
-        var builder = WebApplication.CreateBuilder();
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseTestServer();
 
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
