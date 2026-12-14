@@ -25,12 +25,14 @@ jobs:
           - name: aio
             image: ${{ github.event.repository.name }}
             dockerfile: ZootopiaAio/Dockerfile.CI
+            test: ZootopiaAio.Web.Tests/ZootopiaAio.Web.Tests.csproj
             publish: |
               dotnet publish ZootopiaAio/ZootopiaAio.csproj -c Release -r linux-x64 -o publish/amd64 /p:UseAppHost=false
               dotnet publish ZootopiaAio/ZootopiaAio.csproj -c Release -r linux-arm64 -o publish/arm64 /p:UseAppHost=false
           - name: app
             image: ${{ github.event.repository.name }}/app
             dockerfile: ZootopiaAio.App/Dockerfile.CI
+            test: ZootopiaAio.App.Tests/ZootopiaAio.App.Tests.csproj
             publish: |
               dotnet publish ZootopiaAio.App/ZootopiaAio.App.csproj -c Release -p:PublishBlazorGateway=true -o publish/app
     steps:
@@ -45,6 +47,9 @@ jobs:
           dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: '**/*.csproj'
+
+      - name: Test
+        run: dotnet test --project ${{ matrix.test }} -c Release
 
       - name: Publish
         run: ${{ matrix.publish }}
