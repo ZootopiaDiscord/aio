@@ -54,5 +54,9 @@
         --menu-inset: calc((var(--header-h) - var(--avatar-box)) / 2);
         /* Header-flow space the fixed menu needs: its inset plus the avatar box, minus the header padding already there */
         --menu-spacer: calc(var(--menu-inset) + var(--avatar-box) - var(--gutter));
+
+        /* Nav bar: bottom gap grows to iOS's home indicator inset, total height grows with it */
+        --nav-bottom: max(--spacing(2), env(safe-area-inset-bottom));
+        --nav-h: calc(--spacing(18) + var(--nav-bottom));
     }
 }

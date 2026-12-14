@@ -1,6 +1,6 @@
 @* Submit button of the surrounding form, floating above the navigation bar. Slides in and out with Visible. *@
 <div inert="@(!Visible)"
-     class="fixed bottom-22 left-1/2 -translate-x-1/2 w-max flex items-center gap-3 pl-4 pr-2 py-2 rounded-lg glass
+     class="fixed bottom-[calc(var(--nav-h)+--spacing(2))] left-1/2 -translate-x-1/2 w-max flex items-center gap-3 pl-4 pr-2 py-2 rounded-lg glass
             transition duration-300 ease-out motion-reduce:transition-none
             @(Visible ? string.Empty : "translate-y-full opacity-0")">
     <span class="text-sm">Unsaved changes</span>
