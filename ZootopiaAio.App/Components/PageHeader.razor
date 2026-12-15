@@ -1,5 +1,8 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
 <SectionContent SectionName="page-header">
-    <div class="flex items-center gap-3">
+    <div @ref="_header" class="flex items-center gap-3">
         @if (BackHref is not null)
         {
             <a href="@BackHref" aria-label="Back" class="shrink-0">
@@ -12,6 +15,11 @@
 
 @code {
 
+    // Shared by all headers, so a page can slide in during the render it first appears in
+    private static Task<IJSObjectReference>? _transition;
+
+    private ElementReference _header;
+
     /// <summary>The page title.</summary>
     [Parameter]
     [EditorRequired]
@@ -20,5 +28,40 @@
     /// <summary>Where the back link leads, e.g. a relative parent route. No back link if null.</summary>
     [Parameter]
     public string? BackHref { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // Without page-transition.js pages simply change without a transition
+        try
+        {
+            _transition ??= Js.InvokeAsync<IJSObjectReference>("import", "./js/page-transition.js").AsTask();
+            await (await _transition).InvokeVoidAsync("enter", _header);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    // Runs before Blazor removes the page, so page-transition.js can still copy it
+    public async ValueTask DisposeAsync()
+    {
+        if (_transition is not { IsCompletedSuccessfully: true })
+        {
+            return;
+        }
+
+        try
+        {
+            await _transition.Result.InvokeVoidAsync("leave", _header);
+        }
+        catch (JSException)
+        {
+        }
+    }
 
 }
