@@ -1,7 +1,7 @@
 @* Line diff as a table, unified or side by side. Collapsed runs of unchanged lines expand in place. Colour is never
    the only cue: every changed line carries a visible + or − and a screen reader label. *@
 @* pb-2 and, without the visible header, pt-2 match the header's own py-2. *@
-<div class="rounded-lg overflow-hidden pb-2 bg-black/5 dark:bg-black/25 @(Split ? string.Empty : "pt-2")">
+<div class="panel pb-2 @(Split ? string.Empty : "pt-2")">
     <table aria-label="Changes" class="w-full table-fixed font-mono text-sm">
         <thead>
         @if (Split)

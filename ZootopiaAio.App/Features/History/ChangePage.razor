@@ -51,7 +51,7 @@
 
     @if (_detail is { Change: var change })
     {
-        <dl class="rounded-lg overflow-hidden divide-y divide-current/10 bg-black/5 dark:bg-black/25
+        <dl class="panel divide-y divide-current/10
                    [&>div]:px-4 [&>div]:py-3 [&_dt]:text-sm [&_dt]:opacity-70">
             <div>
                 <dt>Section</dt>
@@ -103,7 +103,7 @@
 
         @if (_detail is not null)
         {
-            <fieldset class="flex rounded-lg overflow-hidden bg-black/5 dark:bg-black/25">
+            <fieldset class="flex panel">
                 <legend class="sr-only">Layout</legend>
                 @foreach (var (split, label) in Layouts)
                 {

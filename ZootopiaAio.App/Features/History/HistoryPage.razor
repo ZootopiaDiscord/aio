@@ -32,7 +32,7 @@
 
     @if (_changes?.Length > 0)
     {
-        <div class="rounded-lg overflow-hidden bg-black/5 dark:bg-black/25">
+        <div class="panel">
             @* The page loads the data. An ItemsProvider would reload whenever this page re-renders during a load.
                Theme="none" drops QuickGrid's built-in paddings, so only the classes below apply. *@
             <QuickGrid TGridItem="ChangeSummary" Items="_rows" ItemKey="c => c.Id"

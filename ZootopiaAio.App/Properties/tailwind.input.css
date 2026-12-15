@@ -34,6 +34,11 @@
     background-image: linear-gradient(to bottom in oklab, var(--color-zoot-light), var(--color-zoot-dark));
 }
 
+/* Recessed panel behind lists, tables and grouped controls */
+@utility panel {
+    @apply rounded-lg overflow-hidden bg-black/5 dark:bg-black/25;
+}
+
 /* Page layout sizes. The user menu's closed position is derived from them, so it stays aligned with the header. */
 @layer base {
     :root {
