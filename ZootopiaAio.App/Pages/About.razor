@@ -1,0 +1,40 @@
+@page "/about"
+
+<PageTitle>About</PageTitle>
+<PageHeader>About</PageHeader>
+
+<h2 class="px-(--gutter) text-2xl">Open Source Licenses</h2>
+
+<ul class="mt-4 mx-(--gutter) panel divide-y divide-current/10">
+    @foreach (var attribution in Attributions)
+    {
+        <li class="flex items-center justify-between gap-4 px-4 py-3">
+            <div class="min-w-0">
+                <a href="@attribution.Url" target="_blank" rel="noopener noreferrer"
+                   class="underline decoration-current/30 underline-offset-4 hover:decoration-current">
+                    @attribution.Name
+                </a>
+                @if (attribution.Description is { } description)
+                {
+                    <div class="text-sm opacity-70">@description</div>
+                }
+            </div>
+            <span class="shrink-0 text-sm opacity-70">@attribution.License</span>
+        </li>
+    }
+</ul>
+
+@code {
+
+    private sealed record Attribution(string Name, string Url, string License, string? Description = null);
+
+    private static readonly Attribution[] Attributions =
+    [
+        new("Material Icons", "https://github.com/google/material-design-icons", "Apache License 2.0"),
+        new(".NET and ASP.NET Core", "https://github.com/dotnet/aspnetcore", "MIT License",
+            "Blazor and many other Microsoft libraries"),
+        new("Refit", "https://github.com/reactiveui/refit", "MIT License", "Including ReactiveUI libraries"),
+        new("Tailwind CSS", "https://github.com/tailwindlabs/tailwindcss", "MIT License")
+    ];
+
+}

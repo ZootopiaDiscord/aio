@@ -26,12 +26,17 @@
             </div>
             @if (_open)
             {
-                <form action="@($"{BffPaths.Logout}?returnUrl=%2F")" method="post">
-                    <ZootButton class="absolute bottom-4 left-1/2 -translate-x-1/2 animate-fade-in fade-delay-350"
-                                type="submit">
-                        Sign out
-                    </ZootButton>
-                </form>
+                <div class="absolute bottom-4 inset-x-4 flex flex-col items-center gap-3">
+                    <a href="about" class="animate-fade-in fade-delay-300 text-sm opacity-70 hover:opacity-100"
+                       @onclick="@(() => _open = false)">
+                        About
+                    </a>
+                    <form action="@($"{BffPaths.Logout}?returnUrl=%2F")" method="post">
+                        <ZootButton class="animate-fade-in fade-delay-350" type="submit">
+                            Sign out
+                        </ZootButton>
+                    </form>
+                </div>
             }
         </div>
     </div>
