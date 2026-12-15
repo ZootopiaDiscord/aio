@@ -1,9 +1,9 @@
 // Slides the page header and content across when opening a page with a back button, and back again.
 
 // The old page is nearly gone before the new one shows, so their translucent backgrounds never overlap
-const outDuration = 120;
-const inDelay = 80;
-const inDuration = 200;
+const outDuration = 80;
+const inDelay = 30;
+const inDuration = 130;
 const shift = '2rem';
 // A page that appears later than this after the old one left belongs to an unrelated navigation
 const maxGap = 500;
