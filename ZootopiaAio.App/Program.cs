@@ -30,12 +30,14 @@ builder.Services.AddScoped(sp => new HttpClient(
 var refitSettings = new RefitSettings(new SystemTextJsonContentSerializer(new JsonSerializerOptions(JsonSerializerDefaults.Web)
 {
     TypeInfoResolver = JsonTypeInfoResolver.Combine(
+        BffJsonContext.Default,
         EditContentJsonContext.Default,
         HistoryJsonContext.Default,
         ImagesJsonContext.Default,
         ProblemDetailsJsonContext.Default)
 }));
 
+builder.Services.AddScoped(sp => RestService.ForGenerated<IBffApi>(sp.GetRequiredService<HttpClient>(), refitSettings));
 builder.Services.AddScoped(sp => RestService.ForGenerated<IContentEditorApi>(sp.GetRequiredService<HttpClient>(), refitSettings));
 builder.Services.AddScoped<ContentEditorClient>();
 builder.Services.AddScoped(sp => RestService.ForGenerated<IHistoryApi>(sp.GetRequiredService<HttpClient>(), refitSettings));

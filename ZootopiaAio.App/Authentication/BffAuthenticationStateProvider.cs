@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace ZootopiaAio.App.Authentication;
 
-internal sealed class BffAuthenticationStateProvider(HttpClient http) : AuthenticationStateProvider
+internal sealed class BffAuthenticationStateProvider(IBffApi api) : AuthenticationStateProvider
 {
     private const string NameClaimType = "preferred_username";
 
@@ -21,25 +21,10 @@ internal sealed class BffAuthenticationStateProvider(HttpClient http) : Authenti
 
     private async Task<AuthenticationState> FetchAsync()
     {
-        HttpResponseMessage response;
+        // A failed request lands in the response's error rather than being thrown.
+        using var response = await api.GetUserAsync();
 
-        try
-        {
-            response = await http.GetAsync(BffPaths.User);
-        }
-        catch (HttpRequestException)
-        {
-            return Anonymous;
-        }
-
-        if (!response.IsSuccessStatusCode)
-        {
-            return Anonymous;
-        }
-
-        var claims = await response.Content.ReadFromJsonAsync<UserClaim[]>() ?? [];
-
-        if (claims.Length is 0)
+        if (response is not { IsSuccessfulWithContent: true, Content: { Length: > 0 } claims })
         {
             return Anonymous;
         }
@@ -52,6 +37,4 @@ internal sealed class BffAuthenticationStateProvider(HttpClient http) : Authenti
 
         return new AuthenticationState(new ClaimsPrincipal(identity));
     }
-
-    private sealed record UserClaim(string Type, string Value);
 }
