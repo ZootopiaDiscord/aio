@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Components;
 namespace ZootopiaAio.App.Authentication;
 
 /// <summary>
-/// Turns a 401 from the BFF into a sign-in.
+/// Turn a 401 from the BFF into a sign-in.
 /// </summary>
-internal sealed class RedirectToLoginHandler(NavigationManager navigation) : DelegatingHandler
+internal sealed class RedirectToLoginHandler(NavigationManager navigation, SessionExpiry expiry) : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
         CancellationToken cancellationToken)
@@ -18,6 +18,8 @@ internal sealed class RedirectToLoginHandler(NavigationManager navigation) : Del
             return response;
         }
 
+        // Before the caller sees the 401, so the layout shows the notice instead of the page's error
+        expiry.MarkExpired();
         navigation.NavigateTo($"{BffPaths.Login}?returnUrl={Uri.EscapeDataString(CurrentPath())}", true);
 
         return response;

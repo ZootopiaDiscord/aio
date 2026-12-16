@@ -19,8 +19,9 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 var version = typeof(Program).Assembly.GetName().Version!;
 
+builder.Services.AddScoped<SessionExpiry>();
 builder.Services.AddScoped(sp => new HttpClient(
-    new RedirectToLoginHandler(sp.GetRequiredService<NavigationManager>()) { InnerHandler = new HttpClientHandler() })
+    new RedirectToLoginHandler(sp.GetRequiredService<NavigationManager>(), sp.GetRequiredService<SessionExpiry>()) { InnerHandler = new HttpClientHandler() })
 {
     BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
 });

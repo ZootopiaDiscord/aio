@@ -1,4 +1,6 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject SessionExpiry SessionExpiry
 
 <header class="h-(--header-h) px-(--gutter) flex items-center justify-between gap-2">
     <div class="text-4xl min-w-0">
@@ -8,9 +10,36 @@
 </header>
 
 <main class="overflow-x-hidden pb-(--nav-h)">
-    @Body
+    @if (SessionExpiry.IsExpired)
+    {
+        <PageHeader>Session expired</PageHeader>
+        <p role="status" class="mx-(--gutter)">Your session has expired. Taking you to sign in…</p>
+    }
+    else
+    {
+        @Body
+    }
 </main>
 
 <footer>
     <BottomBar/>
 </footer>
+
+@code {
+
+    protected override void OnInitialized()
+    {
+        SessionExpiry.Expired += OnExpired;
+    }
+
+    private void OnExpired()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SessionExpiry.Expired -= OnExpired;
+    }
+
+}

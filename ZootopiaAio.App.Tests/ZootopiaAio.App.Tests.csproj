@@ -6,6 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Components" Version="11.0.1"/>
         <PackageReference Include="xunit.v3" Version="4.0.4"/>
     </ItemGroup>
 
@@ -19,6 +20,9 @@
     -->
     <ItemGroup>
         <Compile Include="..\ZootopiaAio.App\Features\History\LineDiff.cs" Link="Linked\LineDiff.cs"/>
+        <Compile Include="..\ZootopiaAio.App\Authentication\BffPaths.cs" Link="Linked\BffPaths.cs"/>
+        <Compile Include="..\ZootopiaAio.App\Authentication\RedirectToLoginHandler.cs" Link="Linked\RedirectToLoginHandler.cs"/>
+        <Compile Include="..\ZootopiaAio.App\Authentication\SessionExpiry.cs" Link="Linked\SessionExpiry.cs"/>
     </ItemGroup>
 
 </Project>
